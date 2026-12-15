@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#081313" />
+    <meta name="author" content="Pedro Todescan" />
+    <meta
+      name="description"
+      content="An independent synthetic graph inference experiment by Pedro Todescan."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23132923' rx='9'/%3E%3Cpath d='M5 16 16 5 27 16 16 27Z M5 16H27' stroke-width='3' stroke='%23c3f8b1' fill='none'/%3E%3C/svg%3E"
+    />
+    <title>The Silent Fund · WorldGraph</title>
+    <style>
+      __CSS__
+    </style>
+  </head>
+  <body>
+    <noscript>This interactive example needs JavaScript. Open the file in a browser.</noscript>
+    <div class="page">
+      <header>
+        <div class="identity">
+          <svg viewBox="0 0 32 32" width="33" height="33" aria-hidden="true">
+            <path
+              d="M4 16 16 4 28 16 16 28Z M4 16H28"
+              stroke="currentColor"
+              stroke-width="2.4"
+              fill="none"
+            />
+            <g fill="currentColor">
+              <circle cx="4" cy="16" r="4" />
+              <circle cx="16" cy="4" r="4" />
+              <circle cx="28" cy="16" r="4" />
+              <circle cx="16" cy="28" r="4" />
+            </g>
+          </svg>
+          WorldGraph<span class="topic">Graph inference</span>
+        </div>
+        <div class="tools">
+          <button id="method" title="View assumptions and input data">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="3" width="16" height="18" rx="2" />
+              <path d="M8 8h8M8 12h8M8 16h4" />
+            </svg>
+            Method
+          </button>
+          <button id="expand" class="icon" title="Full screen" aria-label="Full screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <main>
+        <section class="story">
+          <div class="chapter">
+            <div class="progress" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span id="chapter">The blind test</span>
+          </div>
+          <div id="copy" aria-live="polite" aria-atomic="true"></div>
+        </section>
+        <section id="diagram" aria-label="Fund relationships">
+          <svg id="map" role="img" viewBox="0 0 704 612" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="key">
+            <span id="moment"></span><span class="metric">Stress <span>0–100</span></span
+            ><span id="meaning"></span>
+          </div>
+        </section>
+        <section class="controls" aria-label="Presentation controls">
+          <div class="choice" id="dataChoice" hidden>
+            <label
+              >Hide another feed
+              <select id="mask">
+                <option value="">None</option>
+              </select></label
+            >
+          </div>
+          <div class="choice" id="choice" hidden>
+            <label
+              ><input type="checkbox" id="toggle" role="switch" /><span id="choiceText"></span
+            ></label>
+          </div>
+          <div class="actions">
+            <button id="back" class="icon" title="Back" aria-label="Back" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+            </button>
+            <button id="go">
+              <span>Infer the links</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+            </button>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <span>Pedro Todescan <b>·</b> WorldGraph</span><span>Synthetic experiment</span>
+      </footer>
+    </div>
+    <dialog id="notes" aria-labelledby="notesTitle">
+      <div class="notes-title">
+        <h2 id="notesTitle">Inside the experiment</h2>
+        <button id="close" class="icon" aria-label="Close method">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18" /></svg>
+        </button>
+      </div>
+      <p>
+        Can the other funds’ stress readings tell us whether Beacon is in the first wave of defaults?
+      </p>
+      <h3>What the analyst knows</h3>
+      <p>
+        Atlas and Echo each invest 30% in Luma. The other six have no direct exposure. Each fund shares
+        two distinct illiquid positions with two different funds. Every shared position has a weight of
+        20%. Who shares with whom is hidden.
+      </p>
+      <details>
+        <summary>Inspect the eight input steps</summary>
+        <div class="table-wrap" tabindex="0" aria-label="Stress readings by fund and step">
+          <table id="inputs"></table>
+        </div>
+        <p class="small">
+          Scores are rounded. A dash marks a missing observation. Beacon has no readings in the input. No
+          observations after step 8 enter the search.
+        </p>
+      </details>
+      <h3>How the search works</h3>
+      <p>
+        There are 3,507 ways to connect eight named funds with two neighbors each, including disconnected
+        groups. We simulate every arrangement, keeping only those within two stress points of every
+        available reading. Each match then runs forward to find its first fund defaults.
+      </p>
+      <details id="explain" hidden>
+        <summary>How can we infer Beacon’s links?</summary>
+        <p id="reason"></p>
+        <p class="small">
+          Counts describe compatible networks under these assumptions. They are not estimated
+          probabilities.
+        </p>
+      </details>
+      <h3>Why a shared asset matters</h3>
+      <p>
+        Luma defaults at step 1. If a fund’s stress exceeds 60, the model amplifies the impact of selling
+        illiquid assets on other holders. The default threshold is 85. Each step is a model update. The
+        control keeps the shared holdings and turns off the extra impact from forced sales.
+      </p>
+      <details id="sweep" hidden>
+        <summary>What if the 20% assumption is wrong?</summary>
+        <p class="small">
+          Keep the original seven feeds and vary the weight of every shared position. Check all matching
+          graphs at each weight. Does Beacon share assets with both sellers, and does it default in the
+          first wave?
+        </p>
+        <div
+          class="table-wrap"
+          tabindex="0"
+          aria-label="Sensitivity of the inferred links and default timing"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Weight</th>
+                <th scope="col">Matches</th>
+                <th scope="col">Links</th>
+                <th scope="col">Beacon step</th>
+                <th scope="col">First wave</th>
+              </tr>
+            </thead>
+            <tbody id="weights"></tbody>
+          </table>
+        </div>
+        <p id="sweepProgress" role="status" class="small"></p>
+      </details>
+      <p class="fine">
+        This is a controlled simulation with fictional funds, fixed parameters and no random shocks after
+        the initial default. WorldGraph generates both the hidden case and the candidate paths. Agreement
+        within this model is not evidence of real-world forecasting accuracy.
+      </p>
+    </dialog>
+    <script>
+      __BUNDLE__
+    </script>
+    <!--
+__LICENSE__
+  --></body>
+</html>

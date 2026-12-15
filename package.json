@@ -6,7 +6,7 @@
     "dev": "pnpm --filter @worldgraph/web dev",
     "build": "pnpm typecheck && pnpm --filter @worldgraph/web build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @worldgraph/engine test",
+    "test": "pnpm --filter @worldgraph/engine test && pnpm --filter @worldgraph/web test:silent-fund",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

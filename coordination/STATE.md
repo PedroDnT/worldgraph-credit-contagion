@@ -1,5 +1,11 @@
 # WorldGraph delivery
 
+## The Silent Fund
+
+Codex owns the public branch delivery on `codex/silent-fund`. The current request authorizes publishing the standalone synthetic experiment, its source, neutral preview and tests. Keep the earlier portfolio demo, personalized media and presenter notes local. Main and deployments stay untouched.
+
+The public bundle passed offline browser checks and 40 automated accessibility scans. Model checks cover the exhaustive graph count, missing feeds, held-out results and sensitivity to overlap weights. See the [demo](../README.md#the-silent-fund) for reproduction steps.
+
 ## Scope and ownership
 
 Codex owns the [five checkpoints](../tasks/todo.md) and verification on `codex/worldgraph-workbench`. The approved delivery is a public branch push with GitHub Actions verification. Keep main, private environment files, source references and production systems untouched. Retain the stopped project-local PostgreSQL cluster and Docker VM for repeat tests.
