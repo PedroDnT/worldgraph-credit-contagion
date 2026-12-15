@@ -35,3 +35,11 @@ Vercel tracks `codex/silent-fund` for production. The demo stays at the root and
 workbench runs at `/workbench`. The public function excludes the private repository,
 capture, server credentials and PyG. Keep the local Docker stack separate. Verify the
 production commit, both pages, browser persistence and calculation API after pushing.
+
+## Guided replay
+
+The public workbench now opens with all 44 catalog entities and three sourced historical
+triggers. The demo remains synthetic. The guided view compares matched runs with a
+single changed assumption in another tab. Advanced tools retain the original simulator.
+Verify the demo round trip and comparisons at 390 and 1440 px before publishing from
+codex/silent-fund. Keep the public API, browser-only storage and main unchanged.

@@ -253,7 +253,7 @@ function renderStory() {
     text = presentation(
       "Same shock.",
       "All eight hold.",
-      "Without fire-sale amplification, Beacon’s stress reaches " +
+      "Without that extra selling pressure, Beacon’s stress reaches " +
         Math.round(counter[target]) +
         " instead of " +
         Math.round(opened.rows[opened.at - 1][target]) +
@@ -277,11 +277,13 @@ function renderStory() {
   }
   $("copy").innerHTML = text
   $("back").hidden = index === 0
+  $("workbench").hidden = index !== 2
+  if (location.protocol === "file:") $("workbench").href = "https://the-silent-fund.vercel.app/workbench"
   $("choice").hidden = index !== 2
   $("dataChoice").hidden = index !== 1
   $("mask").value = muted === null ? "" : String(muted)
   $("toggle").checked = state.static
-  $("choiceText").textContent = "Turn off fire-sale amplification"
+  $("choiceText").textContent = "Remove extra pressure from forced sales"
   $("explain").hidden = index === 0
   $("sweep").hidden = index !== 2 || muted !== null
   if ($("sweep").hidden) $("sweep").open = false

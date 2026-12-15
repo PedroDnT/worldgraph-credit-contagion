@@ -50,6 +50,9 @@ function Header() {
             <circle key={x + "-" + y} cx={x} cy={y} r="3" fill="currentColor" stroke="var(--panel)" />
           ))}
         </svg>
+        <a className="demo-back" href="/The-Silent-Fund.html" target="_blank" rel="noopener">
+          ← Demo
+        </a>
         <strong>WorldGraph</strong>
         <span>Credit Contagion</span>
       </div>

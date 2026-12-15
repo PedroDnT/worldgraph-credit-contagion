@@ -6,6 +6,12 @@ A local research workbench for exploring how credit stress travels through Brazi
 
 [Open the public workbench](https://the-silent-fund.vercel.app/workbench) or [try The Silent Fund](https://the-silent-fund.vercel.app/). The public version saves snapshots, scenarios and benchmark reports in this browser only. Clearing site data removes them. SILO previews are anonymous. Benchmark inputs go to the calculation API. Server storage, scheduled capture and optional PyG exports require a private installation.
 
+## Crisis simulator
+
+[Choose an event](https://the-silent-fund.vercel.app/workbench) and use the timeline to inspect all 44 catalog entities. The first comparison isolates one modeled default against the same year without that shock. Select one change and open the comparison in a new tab. The new tab compares both runs at the same step with a matched random seed. Advanced tools open the selected setup at step zero.
+
+The linked sources document judicial reorganizations. Using a default at step one is a modeling assumption. The links, magnitudes and subsequent outcomes are illustrative. The twelve steps have no calendar frequency.
+
 ## The Silent Fund
 
 **Can a fund fail even if it owns none of the defaulted debt?** Beacon’s entire stress history is hidden. The model searches 3,507 possible networks for the links that explain the readings from the other seven funds.

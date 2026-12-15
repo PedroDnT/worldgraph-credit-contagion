@@ -223,7 +223,14 @@ function Playback() {
   )
 }
 
-const Canvas = memo(function Canvas() {
+type NetworkView = Parameters<typeof mountNetwork>[4]
+export const Canvas = memo(function Canvas({
+  view: preview,
+  onSelect,
+}: {
+  view?: NetworkView
+  onSelect?: (id: string | null) => void
+}) {
   const canvas = useRef<HTMLCanvasElement>(null),
     packets = useRef<HTMLCanvasElement>(null)
   const hud = useRef<HTMLDivElement>(null),
@@ -235,10 +242,11 @@ const Canvas = memo(function Canvas() {
       packets.current!,
       hud.current!,
       zoom.current!,
-      useSim.getState(),
-      useSim.getState().select,
+      preview ?? useSim.getState(),
+      onSelect ?? useSim.getState().select,
     )
     network.current = view
+    if (preview) return () => view.dispose()
     const unsubscribe = useSim.subscribe((s, prev) => {
       if (
         ["sim", "selected", "layout", "version", "search", "overlay", "labels"].some(
@@ -252,12 +260,19 @@ const Canvas = memo(function Canvas() {
       view.dispose()
     }
   }, [])
+  useLayoutEffect(() => {
+    if (preview) network.current?.redraw(preview)
+  }, [preview])
   return (
     <div className="plot">
       <canvas
         ref={canvas}
         role="img"
-        aria-label="Brazilian credit network. Search an entity and press Enter to inspect it."
+        aria-label={
+          preview
+            ? "Modeled credit network. Choose an entity below to inspect it."
+            : "Brazilian credit network. Search an entity and press Enter to inspect it."
+        }
       />
       <canvas className="packets" ref={packets} aria-hidden="true" />
       <div ref={hud} className="hud floating" hidden />
