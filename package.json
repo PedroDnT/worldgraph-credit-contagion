@@ -1,0 +1,16 @@
+{
+  "name": "worldgraph-credit-contagion",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "dev": "pnpm --filter @worldgraph/web dev",
+    "build": "pnpm typecheck && pnpm --filter @worldgraph/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @worldgraph/engine test",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "prettier": "^3.6.0"
+  }
+}
