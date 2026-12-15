@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react"
-import { CircleHelp, X } from "lucide-react"
+import { useEffect, useRef, useId, type ReactNode, type KeyboardEvent } from "react"
+import { Info as InfoIcon, X } from "lucide-react"
 import { useSim } from "../store/useSimStore"
 import type { Entity, Relation } from "@worldgraph/engine"
 
@@ -9,7 +9,7 @@ export const typeLabels = {
   fund: "Fund",
   originator: "Originator",
 }
-export const palette = { issuer: "#69b1ff", vehicle: "#b19afa", fund: "#41d7ba", originator: "#79cde9" }
+export const palette = { issuer: "#abc7ef", vehicle: "#c4b8ee", fund: "#8ad9bd", originator: "#becbcb" }
 export const relationNames: Record<Relation, string> = {
   holds_debt: "Debt holding",
   owes_receivable: "Receivable",
@@ -20,7 +20,7 @@ export function risk(n: Entity) {
   return n.z >= 0.85 ? "Defaulted" : n.z >= 0.45 ? "Stressed" : "Healthy"
 }
 export function tone(n: Entity) {
-  return n.z >= 0.85 ? "#ff6a80" : n.z >= 0.45 ? "#ffc569" : palette[n.type]
+  return n.z >= 0.85 ? "#ff8c82" : n.z >= 0.45 ? "#f5ca7b" : palette[n.type]
 }
 export const money = (n: number | null) =>
   n == null ? "Undisclosed" : `R$ ${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}M`
@@ -82,12 +82,15 @@ export function Dialog({
 }
 
 export function Info({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId()
   return (
     <span className="explain">
-      <button className="ghost" aria-label={label + " information"}>
-        <CircleHelp size={13} />
+      <button className="ghost" aria-describedby={id} aria-label={label + " information"}>
+        <InfoIcon size={14} />
       </button>
-      <span role="tooltip">{children}</span>
+      <span id={id} role="tooltip">
+        {children}
+      </span>
     </span>
   )
 }
@@ -100,4 +103,21 @@ export function download(name: string, value: unknown) {
   link.download = name
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+
+export function chartKeys(
+  event: KeyboardEvent<SVGSVGElement>,
+  index: number,
+  count: number,
+  setPoint: (n: number) => void,
+) {
+  const next: Record<string, number> = {
+    ArrowLeft: index - 1,
+    ArrowRight: index + 1,
+    Home: 0,
+    End: count - 1,
+  }
+  if (!Object.hasOwn(next, event.key)) return
+  event.preventDefault()
+  setPoint(Math.max(0, Math.min(count - 1, next[event.key])))
 }

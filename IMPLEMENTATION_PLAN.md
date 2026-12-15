@@ -25,3 +25,7 @@ The supplied HTML is docs/reference/credit_contagion_worldgraph_simulatorf.html.
 ## Verification and decisions
 
 See [tasks](tasks/todo.md) and [current state](coordination/STATE.md). All five checkpoints must have concrete evidence or an explicit blocker. The current Docker context has no running daemon. Test migration and repository with a private local PostgreSQL 16 cluster if Compose cannot start. Never depend on a mixed production environment for tests. Test the graph frame budget in a real browser and report the hardware-dependent result separately from correctness.
+
+## Follow-up after the first passing CI run
+
+The existing snapshot comparison covers historical differences. Add an optional CPU-only PyTorch Geometric export to the API with a typed, versioned feature inventory. Keep the default installation light. Add explicit point-in-time SILO capture, preserving coverage and refusing to archive an offline catalog as live history. No scheduler or hosted API is enabled. Apply the approved interaction fixes and simplify the dark interface. Test both the new functionality and the original end-to-end paths.

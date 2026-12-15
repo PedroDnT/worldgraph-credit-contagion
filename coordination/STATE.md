@@ -1,17 +1,19 @@
 # WorldGraph delivery
 
-## Goal and boundaries
+## Scope and ownership
 
-Codex owns implementation and verification on `codex/worldgraph-workbench`. The approved scope includes the five [checkpoints](../tasks/todo.md), the public branch push and GitHub CI verification. Protect main, existing reference material and private environment files. Production credentials and deployments are outside this work. Preserve the stopped, project-local PostgreSQL cluster and the isolated Docker VM for reuse.
+Codex owns the [five checkpoints](../tasks/todo.md) and verification on `codex/worldgraph-workbench`. The approved delivery is a public branch push with GitHub Actions verification. Keep main, private environment files, source references and production systems untouched. Retain the stopped project-local PostgreSQL cluster and Docker VM for repeat tests.
 
-## Implementation and local evidence
+## Implementation and evidence
 
-1. The seeded 16- and 44-entity graphs share a typed catalog. The engine passed 12 tests with full measured coverage.
-2. The anonymous SILO preview, save and reload succeeded. The December 2023 sample returned 27 nodes and 38 edges with partial coverage. Macro series requires a series code and date range. The help query in the guide returned HTTP 400.
-3. SQLite and PostgreSQL 16 repository tests passed. Both local container configurations were exercised. Hosted Supabase REST has mock transport coverage only.
-4. Graph evaluation uses a multiscale exponential radial kernel on histogram W1, a labeled subtree kernel and 1,000 permutations. Observed trajectories require a separate calibration panel. Frozen-reference results are illustrative. The default demonstration exceeded the drift target of 3.
-5. Type checks, Vite build, 21 backend tests and seven browser journeys passed locally. A synthetic 200-node drag measured 60 fps in headless Chromium. Recheck on target hardware.
+1. The typed catalog supports 16 and 44 entities. Twelve engine tests passed, with full measured statement, branch, function and line coverage.
+2. The dated anonymous SILO preview saved and reloaded. The December 2023 sample returned 27 nodes and 38 edges with partial coverage. Macro series requires a series code and date range. The guide's help query returned HTTP 400.
+3. SQLite and PostgreSQL 16 repository tests passed. Both Compose configurations ran locally. Hosted Supabase REST has mock transport coverage only. The optional CPU PyG export round-tripped a dated snapshot. Capture is manual and rejects offline graphs.
+4. Graph evaluation uses a multiscale exponential radial kernel on histogram W1, a labeled subtree kernel and 1,000 permutations. The illustrative 50-run frozen-reference demo gave a 4.09 drift ratio against a target below 3. Empirical interpretation requires independent reference and calibration panels.
+5. The TypeScript checks, production build, 24 API tests with PyG, browser workflows and automated accessibility checks passed locally. A synthetic 200-node drag measured 60 fps in headless Chromium. Hover and drag caused zero React commits in the instrumented interaction.
 
-## Current handoff
+## Review decisions and verification
 
-The design review and the independent browser detector completed. The local review identified experiment resets, mobile controls, dense labels, unavailable bailouts and stale benchmark settings. No design changes were authorized by the critique alone. Next verify CI against the published branch commit. See [the plan](../IMPLEMENTATION_PLAN.md) for the interfaces and follow-on scope.
+[The first public build passed](https://github.com/PedroDnT/worldgraph-credit-contagion/actions/runs/49475965535). Two independent UX reviewers then completed their assessments. The approved follow-up covers the five UX findings plus a minimalist palette and stronger contrast. The workbench guards unsaved runs, disables masked bailouts, fits mobile scenario actions, prioritizes graph labels and keeps completed benchmark settings visible. The save-and-switch test exercises failed storage, retry and replay.
+
+Use the [branch checks](https://github.com/PedroDnT/worldgraph-credit-contagion/actions?query=branch%3Acodex%2Fworldgraph-workbench) for the latest commit. See the [plan](../IMPLEMENTATION_PLAN.md) for contracts. No scheduled tasks, hosted writes or deployments are enabled.

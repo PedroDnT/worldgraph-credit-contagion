@@ -27,3 +27,11 @@
 - [x] 5b. Data and scenarios after 5a, 2b and 3b. Exercise live sync, snapshot reload, comparison and schedule import/export.
 - [x] 5c. Telemetry, documentation and workers after 5a and 4b. Verify fan charts, drift plots, reference labels and saved runs.
 - [x] 5d. Release checks after 5b and 5c. Verify tests, type checks, production build, Compose configuration, CI definition, browser smoke and documentation.
+
+## Follow-up after the first green build
+
+- [x] Protect active experiments, explain unavailable interventions and clarify completed benchmark inputs.
+- [x] Refresh color, contrast, visual hierarchy and narrow layouts. Verify real controls on desktop and phone.
+- [x] Avoid overlapping graph and exposure labels. Check keyboard controls, model outcomes and interaction speed.
+- [x] Export saved graphs as PyG HeteroData and test explicit SILO captures without a schedule.
+- [x] Exercise release checks locally and verify the first public build. Run the [branch workflow](https://github.com/PedroDnT/worldgraph-credit-contagion/actions?query=branch%3Acodex%2Fworldgraph-workbench) on every update.

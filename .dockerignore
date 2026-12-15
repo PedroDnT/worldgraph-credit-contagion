@@ -5,6 +5,7 @@
 !apps/api/app/**/*.py
 !apps/api/pyproject.toml
 !apps/api/uv.lock
+!apps/api/requirements-pyg.txt
 !apps/web/
 !apps/web/src/
 !apps/web/src/**

@@ -18,7 +18,8 @@ import {
 } from "@worldgraph/engine"
 import type { GraphData, Provenance, Scenario, Snapshot } from "../api/client"
 
-export type Modal = "entities" | "snapshots" | "scenario" | "benchmark" | "guide" | "save" | null
+export type Modal =
+  "entities" | "snapshots" | "scenario" | "benchmark" | "guide" | "save" | "replace" | null
 export const presets = ["Calm Baseline", "Retail & Agro", "Selic +300 bps", "FIDC Freeze"] as const
 type Preset = (typeof presets)[number]
 type Metric = ReturnType<typeof metrics>
@@ -42,11 +43,15 @@ interface Workspace {
   speed: number
   overlay: boolean
   labels: boolean
+  focusMode: boolean
   layout: Layout
   selected: string | null
   search: string
   modal: Modal
   notice: string
+  unsaved: boolean
+  initialEdited: boolean
+  pending: { destination: string; apply: () => void } | null
   version: number
   play: () => void
   step: () => void
@@ -80,6 +85,10 @@ function start(sim: Simulation, title: string) {
     sim,
     initial: sim,
     playing: false,
+    pending: null,
+    notice: "",
+    unsaved: false,
+    initialEdited: false,
     history: [metrics(sim)],
     logs,
     selected: null,
@@ -107,9 +116,9 @@ export const useSim = create<Workspace>((set, get) => ({
   ...base(2023),
   speed: 1,
   labels: false,
+  focusMode: false,
   overlay: true,
   layout: "Clustered Columns",
-  notice: "",
   version: 0,
   play: () => set((s) => ({ playing: !s.playing && s.sim.step < 120 })),
   step: () =>
@@ -118,15 +127,29 @@ export const useSim = create<Workspace>((set, get) => ({
       const sim = advance(s.sim, s.events)
       return {
         sim,
+        unsaved: true,
+        notice:
+          sim.trace.find((event) => event.text.includes("blocked by default mask"))?.text ?? s.notice,
         history: [...s.history, metrics(sim)],
         logs: [...[...sim.trace].reverse(), ...s.logs].slice(0, 250),
         playing: s.playing && sim.step < 120,
       }
     }),
   reset: () =>
-    set((s) => ({ ...start(s.initial, s.scenarioName || "Simulation reset"), preset: s.preset })),
+    set((s) => ({
+      ...start(s.initial, s.scenarioName || "Simulation reset"),
+      preset: s.preset,
+      unsaved: s.initialEdited,
+      initialEdited: s.initialEdited,
+      notice: "Returned to step " + s.initial.step,
+    })),
   setYear: (year) => set((s) => ({ ...base(year), version: s.version + 1 })),
-  setUniverse: (ids) => set((s) => ({ ...base(s.year, ids), version: s.version + 1 })),
+  setUniverse: (ids) => {
+    if (matchesCatalog(get().sim, get().source, ids)) return
+    replaceRun(ids.length === 16 ? "Core 16" : "Full 44", () =>
+      set((s) => ({ ...base(s.year, ids), version: s.version + 1, notice: "" })),
+    )
+  },
   useGraph: (data) =>
     set((s) => {
       const replay = data.silo_provenance.replay
@@ -162,6 +185,8 @@ export const useSim = create<Workspace>((set, get) => ({
         provenance: data.silo_provenance,
         events: replay?.events ?? [],
         snapshotId: "id" in data ? data.id : null,
+        unsaved: !("id" in data),
+        initialEdited: !("id" in data),
         scenarioId: null,
         scenarioName: "",
         version: s.version + 1,
@@ -191,6 +216,7 @@ export const useSim = create<Workspace>((set, get) => ({
       return {
         ...start(initialize(graph, params), preset),
         preset,
+        notice: preset + " applied",
         scenarioName: "",
         scenarioId: null,
         events: [],
@@ -201,6 +227,8 @@ export const useSim = create<Workspace>((set, get) => ({
       const sim = { ...s.sim, params: { ...s.sim.params, ...params } }
       return {
         sim,
+        unsaved: true,
+        initialEdited: s.initialEdited || s.sim.step === s.initial.step,
         initial: s.sim.step === s.initial.step ? { ...s.initial, params: sim.params } : s.initial,
         preset: null,
       }
@@ -210,6 +238,8 @@ export const useSim = create<Workspace>((set, get) => ({
       const sim = applyAction(s.sim, a)
       return {
         sim,
+        unsaved: true,
+        notice: sim.trace.map((event) => event.text).join(" · "),
         history: [...s.history.slice(0, -1), metrics(sim)],
         logs: [...sim.trace, ...s.logs].slice(0, 250),
         preset: null,
@@ -226,16 +256,36 @@ export const useSim = create<Workspace>((set, get) => ({
       )
       return {
         ...start(sim, scenario.name),
+        initialEdited: true,
+        unsaved: true,
         events: scenario.events_json,
         scenarioId: id,
         scenarioName: scenario.name,
       }
     })
   },
-  open: (modal) => set((s) => ({ modal, playing: modal ? false : s.playing })),
+  open: (modal) =>
+    set((s) => ({
+      modal,
+      pending: s.modal === "replace" && modal === "save" ? s.pending : null,
+      playing: modal ? false : s.playing,
+    })),
   notify: (notice) => set({ notice }),
   select: (selected) => set({ selected }),
 }))
+
+export function matchesCatalog(sim: Simulation, source: GraphData["source"], ids: string[]) {
+  return (
+    source === "catalog" && sim.nodes.length === ids.length && sim.nodes.every((n) => ids.includes(n.id))
+  )
+}
+
+// A graph switch can replace a running experiment, even before its first step.
+export function replaceRun(destination: string, apply: () => void) {
+  const s = useSim.getState()
+  if (!s.unsaved && !s.playing) return apply()
+  useSim.setState({ modal: "replace", pending: { destination, apply }, playing: false })
+}
 
 export function snapshotPayload(s: Workspace): GraphData {
   const { step, params, seed, defaultTransitions, recoveries } = s.sim
@@ -268,6 +318,8 @@ export function addEntity(node: Simulation["nodes"][number]) {
   }
   useSim.setState({
     ...start(sim, "Entity added · " + node.name),
+    initialEdited: true,
+    unsaved: true,
     version: s.version + 1,
     selected: node.id,
     snapshotId: null,
@@ -275,3 +327,4 @@ export function addEntity(node: Simulation["nodes"][number]) {
   })
 }
 export const fullIds = catalog.map((n) => n.id)
+export const coreIds = catalog.filter((n) => n.core).map((n) => n.id)

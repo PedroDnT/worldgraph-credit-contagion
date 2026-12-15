@@ -54,6 +54,7 @@ test("canvas, drag, zoom, highlighting, actions, shortcuts and layouts", async (
   await expect(page.locator(".inspector")).toContainText("Defaulted")
   await button(page, "Close inspector").click()
   await button(page, "Core 16").click()
+  await button(page, "Restart").click()
   await button(page, "Play").click()
   await expect.poll(() => page.locator(".step b").innerText()).not.toEqual("00")
   await button(page, "Pause").click()
@@ -82,11 +83,17 @@ test("snapshot comparison, reload and exact random replay", async ({ page }) => 
   await page.getByLabel("Compare Baseline " + tag).check()
   await page.getByLabel("Compare Step 1 " + tag).check()
   await expect(page.locator(".mini-graph")).toHaveCount(2)
+  if ((await (await page.request.get("/api/health")).json()).pyg_export) {
+    const file = page.waitForEvent("download")
+    await page.getByRole("link", { name: "Download PyG for Step 1 " + tag }).click()
+    expect((await file).suggestedFilename()).toMatch(/^worldgraph-.+\.pt$/)
+    expect(await (await file).failure()).toBeNull()
+  }
   await expect(page.getByText("Stress change Δz", { exact: false })).toBeVisible()
   await page
     .locator(".saved-row")
     .filter({ hasText: "Step 1 " + tag })
-    .getByText("Load")
+    .getByRole("button", { name: "Load", exact: true })
     .click()
   await expect(page.locator(".step b")).toHaveText("01")
   await button(page, "Step +1").click()

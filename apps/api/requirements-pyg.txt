@@ -1,0 +1,3 @@
+# Optional CPU export dependencies. Install with uv pip --torch-backend=cpu on Linux.
+torch==2.15.0
+torch-geometric==2.8.1

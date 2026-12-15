@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from importlib.util import find_spec
 
 import httpx
 from fastapi import FastAPI, Request
@@ -8,7 +9,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import Settings
 from app.db.repository import repository
-from app.routers import gdd, resources, silo
+from app.routers import archive, gdd, resources, silo
 from app.silo.client import Silo
 
 
@@ -43,9 +44,14 @@ def create_app(config: Settings | None = None):
 
     @app.get("/api/health")
     async def health(request: Request):
-        return {"ok": True, "storage": request.app.state.repo.kind}
+        return {
+            "ok": True,
+            "storage": request.app.state.repo.kind,
+            "pyg_export": all(find_spec(name) is not None for name in ("torch", "torch_geometric")),
+        }
 
     app.include_router(silo.router)
+    app.include_router(archive.router)
     app.include_router(resources.router)
     app.include_router(gdd.router)
     return app

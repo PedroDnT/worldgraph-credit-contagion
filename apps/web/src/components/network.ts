@@ -28,10 +28,32 @@ const anchors: Record<string, number[]> = {
   agxy3: [0.55, 0.065],
 }
 const strokes = {
-  holds_debt: "#669add",
-  owes_receivable: "#927fd4",
-  provides_liquidity: "#40bfa7",
-  co_holds_illiquid: "#d295ff",
+  holds_debt: "#9caec4",
+  owes_receivable: "#b4a6d7",
+  provides_liquidity: "#77bfa6",
+  co_holds_illiquid: "#c8b8ee",
+}
+type Box = { left: number; right: number; top: number; bottom: number }
+const box = (x: number, y: number, w: number, h: number): Box => ({
+  left: x - w / 2,
+  right: x + w / 2,
+  top: y - h / 2,
+  bottom: y + h / 2,
+})
+function available(area: Box, occupied: Box[], width: number, height: number) {
+  return (
+    area.left >= 2 &&
+    area.right <= width - 2 &&
+    area.top >= 2 &&
+    area.bottom <= height - 2 &&
+    occupied.every(
+      (other) =>
+        area.right <= other.left ||
+        area.left >= other.right ||
+        area.bottom <= other.top ||
+        area.top >= other.bottom,
+    )
+  )
 }
 type View = {
   sim: Simulation
@@ -110,6 +132,7 @@ export function mountNetwork(
 ) {
   const ctx = canvas.getContext("2d")!,
     fx = packets.getContext("2d")!
+  const zoomControls = zoomLabel.parentElement!
   let view = initial,
     coords = positions(initial)
   let width = 1,
@@ -199,9 +222,9 @@ export function mountNetwork(
         (e.type === "provides_liquidity" ? 1 : e.type === "owes_receivable" ? -1 : 1)
       const via = { x: (a.x + b.x) / 2 - (dy / len) * bend, y: (a.y + b.y) / 2 + (dx / len) * bend }
       const color = e.pruned
-        ? "#765564"
+        ? "#897171"
         : e.firesale
-          ? "#f19fff"
+          ? "#deb2ed"
           : from.z >= 0.45
             ? tone(from)
             : strokes[e.type]
@@ -210,15 +233,17 @@ export function mountNetwork(
       if (sim.pulses.includes(e.id) && !e.pruned) animated.push(curve)
       ctx.globalAlpha = connected
         ? 0.98
-        : focus || query
-          ? 0.11
+        : focus || query || edgeHover
+          ? 0.14
           : e.pruned
             ? 0.34
             : from.z >= 0.45
               ? 0.78
               : sim.nodes.length > 50
-                ? 0.21
-                : 0.45
+                ? 0.2
+                : sim.nodes.length > 24
+                  ? 0.32
+                  : 0.5
       ctx.strokeStyle = color
       ctx.lineWidth =
         (connected ? 1.8 : sim.nodes.length > 50 ? 0.5 : 0.85) + e.weight * (e.firesale ? 3 : 1.4)
@@ -250,18 +275,20 @@ export function mountNetwork(
         ctx.fill()
         ctx.restore()
       }
-      if (labels && e.amount != null && (sim.nodes.length <= 44 || connected || zoom > 2)) {
-        const m = bezier(curve, 0.5)
-        ctx.globalAlpha = 0.95
-        ctx.font = '500 10px "IBM Plex Mono"'
-        ctx.textAlign = "center"
-        ctx.strokeStyle = "#080e19"
-        ctx.lineWidth = 4
-        ctx.strokeText(money(e.amount), m.x, m.y)
-        ctx.fillStyle = "#dbe5f8"
-        ctx.fillText(money(e.amount), m.x, m.y)
-      }
     }
+    // Protect nodes, controls and high-risk names before placing exposure labels.
+    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = zoomControls
+    const occupied: Box[] = [
+      {
+        left: offsetLeft - 4,
+        top: offsetTop - 4,
+        right: offsetLeft + offsetWidth + 4,
+        bottom: offsetTop + offsetHeight + 4,
+      },
+    ]
+    const names: { n: Entity; priority: number; radius: number; opacity: number }[] = []
+    const dense = sim.nodes.length > 24 && zoom < 1.4
+    const small = width < 510
     for (const n of sim.nodes) {
       const p = projected.get(n.id)!,
         r = nodeSize(n),
@@ -272,7 +299,7 @@ export function mountNetwork(
       ctx.globalAlpha = dim ? 0.28 : 1
       ctx.translate(p.x, p.y)
       if (overlay && n.realized) {
-        ctx.strokeStyle = "#fb8098"
+        ctx.strokeStyle = "#ff9589"
         ctx.lineWidth = 1.3
         ctx.setLineDash([3.5, 4])
         ctx.beginPath()
@@ -281,7 +308,7 @@ export function mountNetwork(
         ctx.setLineDash([])
       }
       if (strong) {
-        ctx.strokeStyle = "#d8efff"
+        ctx.strokeStyle = "#f0f8e6"
         ctx.lineWidth = 1.6
         ctx.beginPath()
         ctx.arc(0, 0, r + 11, 0, Math.PI * 2)
@@ -289,11 +316,7 @@ export function mountNetwork(
       }
       ctx.lineJoin = "round"
       shape(ctx, n.type, r)
-      if (r > 11 && (n.z >= 0.45 || strong)) {
-        ctx.shadowColor = color + "88"
-        ctx.shadowBlur = strong ? 20 : 15
-      }
-      ctx.fillStyle = "#0b1321"
+      ctx.fillStyle = "#171a1b"
       ctx.fill()
       ctx.shadowBlur = 0
       ctx.fillStyle = color + (n.z >= 0.45 ? "39" : "20")
@@ -301,36 +324,115 @@ export function mountNetwork(
       ctx.strokeStyle = color
       ctx.lineWidth = r > 12 ? 1.8 : 1.2
       ctx.stroke()
-      if (r > 11) {
-        ctx.lineWidth = 2.4
+      if (r >= 11) {
+        ctx.lineWidth = 2
         ctx.strokeStyle = color + "40"
         ctx.beginPath()
         ctx.arc(0, 0, r + 3.5, 0, Math.PI * 2)
         ctx.stroke()
-        ctx.strokeStyle = n.z >= 0.45 ? color : "#56dcb7"
+        ctx.strokeStyle = n.z >= 0.45 ? color : "#bdeaa1"
         ctx.beginPath()
         ctx.arc(0, 0, r + 3.5, -Math.PI / 2, 2 * Math.PI * n.z - Math.PI / 2)
         ctx.stroke()
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
-        ctx.font = `500 ${clamp(r * 0.53, 9, 13)}px "IBM Plex Mono",monospace`
-        ctx.fillStyle = n.z >= 0.45 ? color : "#e2edff"
-        ctx.fillText(r < 16 ? n.z.toFixed(2).slice(1) : n.z.toFixed(2), 0, 0)
-      }
-      if (r > 9 || strong || sim.nodes.length <= 44 || zoom > 2) {
-        const name = compact(shortName(n), sim.nodes.length > 24 && zoom < 1.4 ? 11 : 19)
-        const labelY = r + (overlay && n.realized ? 20 : 16)
-        ctx.font = `550 ${sim.nodes.length > 24 && zoom < 1.4 ? 10 : 11.8}px "Inter Variable",sans-serif`
-        ctx.textBaseline = "middle"
-        ctx.textAlign = "center"
-        ctx.lineWidth = 4
-        ctx.strokeStyle = "#0a101c"
-        ctx.strokeText(name, 0, labelY)
-        ctx.fillStyle = n.z >= 0.45 ? color : "#d4dff1"
-        ctx.fillText(name, 0, labelY)
+        ctx.font = `500 ${clamp(r * 0.55, 10, 14)}px "IBM Plex Mono",monospace`
+        ctx.fillStyle = n.z >= 0.45 ? color : "#f1f3ef"
+        ctx.fillText(r < 17 ? n.z.toFixed(2).slice(1) : n.z.toFixed(2), 0, 0)
       }
       ctx.restore()
+      if (p.x < -r || p.x > width + r || p.y < -r || p.y > height + r) continue
+      const radius = r + (strong ? 12 : overlay && n.realized ? 9 : r >= 11 ? 5 : 2)
+      occupied.push(box(p.x, p.y, radius * 2, radius * 2))
+      const priority = strong
+        ? 5
+        : adjacent.has(n.id)
+          ? 4
+          : n.z >= 0.85
+            ? 3
+            : n.z >= 0.45
+              ? 2
+              : overlay && n.realized
+                ? 1
+                : 0
+      if (priority > 0 || !dense || (!small && sim.nodes.length <= 44))
+        names.push({ n, priority, radius, opacity: dim ? 0.36 : 1 })
     }
+    ctx.save()
+    ctx.textAlign = "center"
+    ctx.textBaseline = "middle"
+    ctx.lineJoin = "round"
+    const fontSize = dense || small ? 11.5 : 12.5
+    names.sort((a, b) => b.priority - a.priority)
+    function drawNames(important: boolean) {
+      ctx.lineWidth = 4
+      ctx.strokeStyle = "#101213"
+      ctx.font = `530 ${fontSize}px "Inter Variable",sans-serif`
+      for (const { n, priority, radius, opacity } of names) {
+        if (priority >= 2 !== important) continue
+        const p = projected.get(n.id)!
+        const name = compact(shortName(n), priority === 5 ? 24 : dense ? 12 : small ? 14 : 20)
+        const w = ctx.measureText(name).width + 8
+        const center = clamp(p.x, w / 2 + 3, width - w / 2 - 3)
+        if (Math.abs(center - p.x) > 30) continue
+        const offset = radius + 11
+        const shift = Math.min(30, w / 2 - 5)
+        const options = priority >= 2 ? [center, center + shift, center - shift] : [center]
+        const placement = options
+          .flatMap((x) => [
+            { x, y: p.y + offset },
+            { x, y: p.y - offset },
+          ])
+          .find(({ x, y }) => available(box(x, y, w, fontSize + 6), occupied, width, height))
+        if (!placement) continue
+        const { x, y } = placement
+        occupied.push(box(x, y, w, fontSize + 6))
+        ctx.globalAlpha = opacity
+        ctx.strokeText(name, x, y)
+        ctx.fillStyle = n.z >= 0.45 ? tone(n) : "#e1e6e4"
+        ctx.fillText(name, x, y)
+      }
+    }
+    drawNames(true)
+    if (labels) {
+      const limit = focus || edgeHover || query ? 15 : Math.max(2, Math.floor((width * height) / 65000))
+      const eligible = links
+        .filter(({ edge: e }) => {
+          if (e.pruned || e.amount == null) return false
+          if (edgeHover) return edgeHover === e.id
+          if (focus) return e.source === focus || e.target === focus
+          if (query) return highlighted.has(e.source) || highlighted.has(e.target)
+          return true
+        })
+        .sort((a, b) => b.edge.amount! - a.edge.amount!)
+      ctx.globalAlpha = 1
+      ctx.font = '500 11.5px "IBM Plex Mono",monospace'
+      let shown = 0
+      for (const link of eligible) {
+        if (shown >= limit) break
+        const text = money(link.edge.amount)
+        const w = ctx.measureText(text).width + 12
+        for (const t of [0.5, 0.37, 0.63, 0.28, 0.72, 0.19, 0.81, 0.44, 0.56]) {
+          const { x, y } = bezier(link, t)
+          const area = box(x, y, w + 6, 22)
+          if (!available(area, occupied, width, height)) continue
+          occupied.push(area)
+          ctx.beginPath()
+          ctx.roundRect(x - w / 2, y - 9, w, 18, 5)
+          ctx.fillStyle = "#1e2223"
+          ctx.fill()
+          ctx.lineWidth = 1
+          ctx.strokeStyle = link.color + "b0"
+          ctx.stroke()
+          ctx.fillStyle = "#f1f3ef"
+          ctx.fillText(text, x, y)
+          shown++
+          break
+        }
+      }
+    }
+    drawNames(false)
+    ctx.restore()
     ctx.globalAlpha = 1
   }
   const observer = new ResizeObserver(() => {
@@ -424,7 +526,7 @@ export function mountNetwork(
     if (n || edge) {
       hud.textContent = n
         ? `${n.name}\n${risk(n)} · z = ${n.z.toFixed(3)}\n${n.sector} · ${money(n.amount)}`
-        : `${relationNames[edge!.type]}\n${money(edge!.amount)} · w = ${edge!.weight.toFixed(2)}\n${edge!.pruned ? "Pruned" : edge!.firesale ? "Fire sale" : edge!.origin || "Modeled exposure"}`
+        : `${shortName(view.sim.nodes.find((n) => n.id === edge!.source)!)} → ${shortName(view.sim.nodes.find((n) => n.id === edge!.target)!)}\n${relationNames[edge!.type]}\n${money(edge!.amount)} · w = ${edge!.weight.toFixed(2)}\n${edge!.pruned ? "Pruned" : edge!.firesale ? "Fire sale" : edge!.origin || "Modeled exposure"}`
       hud.style.left = Math.max(4, Math.min(width - hud.offsetWidth - 6, p.x + 18)) + "px"
       hud.style.top = Math.max(4, Math.min(height - hud.offsetHeight - 6, p.y + 18)) + "px"
     }

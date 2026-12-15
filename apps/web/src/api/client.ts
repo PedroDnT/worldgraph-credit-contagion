@@ -115,6 +115,10 @@ export async function api<T>(
   }
   return data as T
 }
+export const healthQuery = queryOptions({
+  queryKey: ["health"],
+  queryFn: () => api<{ storage: string; pyg_export: boolean }>("health"),
+})
 export const snapshotsQuery = queryOptions({
   queryKey: ["snapshots"],
   queryFn: () => api<Snapshot[]>("snapshots?limit=100"),

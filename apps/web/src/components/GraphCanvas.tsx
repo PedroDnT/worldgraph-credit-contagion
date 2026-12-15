@@ -1,9 +1,13 @@
-import { memo, useLayoutEffect, useRef } from "react"
+import { memo, useLayoutEffect, useRef, useState } from "react"
 import {
   ArrowDownLeft,
   ArrowUpRight,
   ChevronRight,
+  ChevronUp,
+  ChevronDown,
   Expand,
+  Maximize2,
+  Minimize2,
   Minus,
   Plus,
   Search,
@@ -14,8 +18,8 @@ import {
   StepForward,
   RotateCcw,
 } from "lucide-react"
-import { catalog, type Layout, type Entity, weight } from "@worldgraph/engine"
-import { useSim, fullIds } from "../store/useSimStore"
+import { type Layout, type Entity, type ActionType, weight } from "@worldgraph/engine"
+import { useSim, fullIds, coreIds, matchesCatalog } from "../store/useSimStore"
 import { mountNetwork } from "./network"
 import { tone, money, relationNames, risk, shortName, typeLabels } from "./shared"
 
@@ -28,18 +32,41 @@ const layouts: Layout[] = [
 
 function EntityInspector({ entity: n }: { entity: Entity }) {
   const { sim, select, act } = useSim()
+  const blocked = sim.params.absorbing && n.ever
+  const inspector = useRef<HTMLDivElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  useLayoutEffect(() => {
+    const el = inspector.current
+    if (!el) return
+    el.scrollTop = 0
+    if (document.activeElement?.matches(".find input")) el.focus({ preventScroll: true })
+  }, [n.id])
   const peers = sim.edges
     .filter((e) => e.source === n.id || e.target === n.id)
     .sort((a, b) => weight(b) - weight(a))
   return (
-    <div className="inspector floating stack" role="region" aria-label="Entity inspector">
+    <div
+      className={"inspector floating stack" + (expanded ? " expanded" : "")}
+      ref={inspector}
+      tabIndex={-1}
+      role="region"
+      aria-label="Entity inspector"
+    >
       <header>
         <div>
-          <h3>
-            {typeLabels[n.type]} · {n.sector}
-          </h3>
           <h2>{n.name}</h2>
+          <p>
+            {typeLabels[n.type]} · {n.sector}
+          </p>
         </div>
+        <button
+          className="ghost icon sheet-toggle"
+          aria-expanded={expanded}
+          aria-label={expanded ? "Collapse inspector" : "Expand inspector"}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? <ChevronDown /> : <ChevronUp />}
+        </button>
         <button className="ghost icon" onClick={() => select(null)} aria-label="Close inspector">
           <X />
         </button>
@@ -48,100 +75,149 @@ function EntityInspector({ entity: n }: { entity: Entity }) {
         <strong>{risk(n)}</strong>
         <code>z {n.z.toFixed(3)}</code>
       </div>
-      <div className="gauge">
-        <i style={{ width: 100 * n.z + "%", background: tone(n) }} />
-      </div>
-      <dl className="stats">
-        <div>
-          <dt>Exposure</dt>
-          <dd>{money(n.amount)}</dd>
+      <div className="sheet-content stack">
+        <div className="gauge">
+          <i style={{ width: 100 * n.z + "%", background: tone(n) }} />
         </div>
-        <div>
-          <dt>Hidden state</dt>
-          <dd>{n.h.toFixed(3)}</dd>
+        <dl className="stats">
+          <div>
+            <dt>Exposure</dt>
+            <dd>{money(n.amount)}</dd>
+          </div>
+          <div>
+            <dt>Hidden state</dt>
+            <dd>{n.h.toFixed(3)}</dd>
+          </div>
+          <div>
+            <dt>Leverage</dt>
+            <dd>{(n.baseLev * sim.params.leverage).toFixed(2)}×</dd>
+          </div>
+          <div>
+            <dt>Cushion</dt>
+            <dd>{(n.baseLiq * sim.params.liquidity).toFixed(2)}×</dd>
+          </div>
+        </dl>
+        <p>
+          {!n.origin || n.origin === "catalog"
+            ? "Catalog · modeled exposure"
+            : `SILO · ${n.origin} · model priors`}
+        </p>
+        <div className="row">
+          <button
+            className="danger"
+            onClick={() => act({ type: "default_node", step: sim.step, target: n.id, value: 0 })}
+          >
+            Inject default
+          </button>
+          <button
+            className="success"
+            disabled={blocked}
+            aria-describedby={blocked ? "inspector-mask" : undefined}
+            onClick={() => act({ type: "bailout_node", step: sim.step, target: n.id, value: 0 })}
+          >
+            Bailout
+          </button>
         </div>
+        {blocked && (
+          <p className="mask-reason" id="inspector-mask">
+            The default mask prevents a bailout after default. Change it in Simulation.
+          </p>
+        )}
+        <h3>Counterparties · {peers.length}</h3>
         <div>
-          <dt>Leverage</dt>
-          <dd>{(n.baseLev * sim.params.leverage).toFixed(2)}×</dd>
+          {peers.map((e) => {
+            const incoming = e.target === n.id
+            const peer = sim.nodes.find((n) => n.id === (incoming ? e.source : e.target))!
+            return (
+              <button className="peer" key={e.id} onClick={() => select(peer.id)}>
+                {incoming ? <ArrowDownLeft /> : <ArrowUpRight />}
+                <span>
+                  <b style={{ color: tone(peer) }}>{shortName(peer)}</b>
+                  <small>
+                    {relationNames[e.type]} · {money(e.amount)}
+                    {e.pruned ? " · Pruned" : e.firesale ? " · Fire sale" : ""}
+                  </small>
+                </span>
+                <ChevronRight />
+              </button>
+            )
+          })}
+          {!peers.length && <p>No verified links in this universe.</p>}
         </div>
-        <div>
-          <dt>Cushion</dt>
-          <dd>{(n.baseLiq * sim.params.liquidity).toFixed(2)}×</dd>
-        </div>
-      </dl>
-      <p>
-        {!n.origin || n.origin === "catalog"
-          ? "Catalog · modeled exposure"
-          : `SILO · ${n.origin} · model priors`}
-      </p>
-      <div className="row">
-        <button
-          className="danger"
-          onClick={() => act({ type: "default_node", step: sim.step, target: n.id, value: 0 })}
-        >
-          Inject default
-        </button>
-        <button
-          className="success"
-          onClick={() => act({ type: "bailout_node", step: sim.step, target: n.id, value: 0 })}
-        >
-          Bailout
-        </button>
-      </div>
-      <h3>Counterparties · {peers.length}</h3>
-      <div>
-        {peers.map((e) => {
-          const incoming = e.target === n.id
-          const peer = sim.nodes.find((n) => n.id === (incoming ? e.source : e.target))!
-          return (
-            <button className="peer" key={e.id} onClick={() => select(peer.id)}>
-              {incoming ? <ArrowDownLeft /> : <ArrowUpRight />}
-              <span>
-                <b style={{ color: tone(peer) }}>{shortName(peer)}</b>
-                <small>
-                  {relationNames[e.type]} ·{" "}
-                  {e.pruned ? "Pruned" : e.firesale ? "Fire sale" : money(e.amount)}
-                </small>
-              </span>
-              <ChevronRight />
-            </button>
-          )
-        })}
-        {!peers.length && <p>No verified links in this universe.</p>}
       </div>
     </div>
   )
 }
 
+const actionNames: Record<ActionType, string> = {
+  default_node: "Inject default",
+  bailout_node: "Bailout",
+  rate_shock: "Selic shock",
+  sector_stress: "Sector stress",
+  cut_liquidity: "Cut liquidity lines",
+}
 function Playback() {
-  const { playing, speed, play, step, reset, sim } = useSim()
+  const { playing, speed, play, step, reset, sim, events, scenarioName, open } = useSim()
+  const next = events.filter((event) => event.step > sim.step).sort((a, b) => a.step - b.step)[0]
+  const target = next && sim.nodes.find((node) => node.id === next.target)
+  const upcoming = next
+    ? "Step " +
+      next.step +
+      " · " +
+      actionNames[next.type] +
+      " · " +
+      (next.type === "rate_shock"
+        ? (next.value > 0 ? "+" : "") + next.value + " bps"
+        : target
+          ? shortName(target)
+          : next.target)
+    : "Schedule complete"
   return (
-    <div className="playbar">
-      <button className="primary play" onClick={play} disabled={sim.step >= 120} title="Space">
-        {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
-        {playing ? "Pause" : "Play"}
-      </button>
-      <button onClick={step} disabled={sim.step >= 120} title="Right arrow">
-        <StepForward /> Step +1
-      </button>
-      <button className="icon ghost" onClick={reset} title="Reset (R)" aria-label="Reset">
-        <RotateCcw />
-      </button>
-      <div className="divider" />
-      <span className="step">
-        Step <b>{String(sim.step).padStart(2, "0")}</b>
-      </span>
-      <div className="step-track" aria-hidden="true">
-        {Array.from({ length: 12 }, (_, i) => (
-          <i className={i < ((sim.step - 1) % 12) + 1 && sim.step > 0 ? "on" : ""} key={i} />
-        ))}
-      </div>
-      <div className="segment speed">
-        {[0.5, 1, 2].map((n) => (
-          <button key={n} aria-pressed={speed === n} onClick={() => useSim.setState({ speed: n })}>
-            {n}×
-          </button>
-        ))}
+    <div className="playback">
+      {(scenarioName || events.length > 0) && (
+        <button className="next-action ghost" title={upcoming} onClick={() => open("scenario")}>
+          <span>{scenarioName || "Scheduled actions"}</span>
+          <strong aria-live="polite">{upcoming}</strong>
+          <ChevronRight />
+        </button>
+      )}
+      <div className="playbar">
+        <button
+          className="primary play"
+          aria-label={playing ? "Pause" : "Play"}
+          onClick={play}
+          disabled={sim.step >= 120}
+          title="Space"
+        >
+          {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+          <span>{playing ? "Pause" : "Play"}</span>
+        </button>
+        <button
+          className="step-once"
+          aria-label="Step +1"
+          onClick={step}
+          disabled={sim.step >= 120}
+          title="Right arrow"
+        >
+          <StepForward /> <span>Step +1</span>
+        </button>
+        <button className="icon ghost" onClick={reset} title="Reset (R)" aria-label="Reset">
+          <RotateCcw />
+        </button>
+        <div className="divider" />
+        <span className="step">
+          <span>Step </span>
+          <b>{String(sim.step).padStart(2, "0")}</b>
+          <span className="limit"> / 120</span>
+        </span>
+        <progress className="step-track" max={120} value={sim.step} aria-label="Simulation progress" />
+        <div className="segment speed">
+          {[0.5, 1, 2].map((n) => (
+            <button key={n} aria-pressed={speed === n} onClick={() => useSim.setState({ speed: n })}>
+              {n}×
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -202,7 +278,8 @@ const Canvas = memo(function Canvas() {
 })
 
 export default function GraphCanvas() {
-  const { sim, layout, selected, select, search, setUniverse, source, labels, overlay } = useSim()
+  const { sim, layout, selected, select, search, setUniverse, source, labels, overlay, focusMode } =
+    useSim()
   const active = sim.nodes.find((n) => n.id === selected)
   const matches = sim.nodes.filter((n) =>
     (n.name + " " + n.id + " " + n.sector).toLowerCase().includes(search.toLowerCase().trim()),
@@ -222,13 +299,13 @@ export default function GraphCanvas() {
         </div>
         <div className="segment">
           <button
-            aria-pressed={source === "catalog" && sim.nodes.length === 16}
-            onClick={() => setUniverse(catalog.filter((n) => n.core).map((n) => n.id))}
+            aria-pressed={matchesCatalog(sim, source, coreIds)}
+            onClick={() => setUniverse(coreIds)}
           >
             Core 16
           </button>
           <button
-            aria-pressed={source === "catalog" && sim.nodes.length === 44}
+            aria-pressed={matchesCatalog(sim, source, fullIds)}
             onClick={() => setUniverse(fullIds)}
           >
             Full 44
@@ -272,14 +349,29 @@ export default function GraphCanvas() {
           </select>
         </div>
         <button
-          title="Show exposure amounts"
+          title="Show exposure amounts. Hover or select a connection for exact values."
           aria-pressed={labels}
           onClick={() => useSim.setState({ labels: !labels })}
         >
           R$
         </button>
+        <button
+          className="focus-button icon"
+          title={focusMode ? "Show panels (F)" : "Focus network (F)"}
+          aria-label={focusMode ? "Show panels" : "Focus network"}
+          aria-pressed={focusMode}
+          onClick={() => useSim.setState({ focusMode: !focusMode })}
+        >
+          {focusMode ? <Minimize2 /> : <Maximize2 />}
+        </button>
       </div>
-      <Canvas />
+      <div className="stage">
+        <Canvas />
+        {labels && <p className="map-hint">Largest exposures · Select an entity for all links</p>}
+        {sim.nodes.length > 24 && !labels && (
+          <p className="map-hint dense-hint">Tap an entity or zoom in for names</p>
+        )}
+      </div>
       {active && <EntityInspector entity={active} />}
       <div className="legend">
         <span>

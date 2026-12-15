@@ -33,7 +33,7 @@ export default function GuideModal() {
                 converted from reais. Missing amounts remain undisclosed.
               </p>
             </div>
-            <h4>Follow the arrows in the direction losses travel</h4>
+            <h3>Follow the arrows in the direction losses travel</h3>
             <p>
               Blue debt links carry issuer losses to investors. Violet receivables connect debtors to
               vehicles. Dashed green liquidity lines run from lenders to borrowers. Dotted shared-paper
@@ -44,10 +44,11 @@ export default function GuideModal() {
               Drag to rearrange nodes, pan on empty space and scroll to zoom. Search and press Enter to
               open the inspector. Select a counterparty to follow a link. Fit graph restores the layout.
             </p>
-            <h4>Shortcuts</h4>
+            <h3>Shortcuts</h3>
             <p>
               Space plays or pauses. Right arrow or S advances one step. R resets to the starting state.
-              Escape closes a panel or clears selection.
+              F expands the network on a desktop. Escape closes a panel, clears selection or leaves Focus
+              view. Focus a chart and use the arrow keys to read its values.
             </p>
           </>
         )}
@@ -60,11 +61,11 @@ export default function GuideModal() {
               direction.
             </p>
             <p>
-              Pruned lines no longer supply liquidity. The live GDD drift card is a topology proxy
-              measuring root-mean-square change in weighted degree from the original edge weights. Use
-              Benchmark for the full distribution comparison.
+              Pruned lines no longer supply liquidity. The live GDD proxy shows the root-mean-square
+              change in weighted degree from the original edge weights. Use Benchmark for the full
+              distribution comparison.
             </p>
-            <h4>Exposure-weighted NAV drawdown</h4>
+            <h3>Exposure-weighted NAV drawdown</h3>
             <code>100 × Σᵢ wᵢ lossᵢ / Σᵢ wᵢ</code>
             <p>
               Loss is zero below stress, 0.55 × (z − 0.35) while stressed, and 65% after default. NAV
@@ -93,7 +94,7 @@ export default function GuideModal() {
               Missing publication timestamps, truncated feeds and revised data limit point-in-time
               inference.
             </p>
-            <h4>Graph distribution discrepancy at steps 1, 3, 6 and 12</h4>
+            <h3>Graph distribution discrepancy at steps 1, 3, 6 and 12</h3>
             <p>
               Per relation, compare degree, clustering, normalized Laplacian spectrum, distressed LCC,
               density, default assortativity, cumulative defaults, inter-default gaps and recovery. Two
@@ -110,7 +111,7 @@ export default function GuideModal() {
               extreme shuffles) / 1,001. Small values suggest a mismatch if comparison paths are
               exchangeable. The drift ratio must stay below 3. A zero k1 score gives no defined ratio.
             </p>
-            <h4>Observation file</h4>
+            <h3>Observation file</h3>
             <p>
               Download the template from Benchmark and retain the ID arrays. Supply a source name and
               independent reference and calibration arrays. Each has 2–100 paths. Each path holds exactly

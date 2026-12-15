@@ -62,6 +62,10 @@ export default function ScenarioStudio() {
     snapshot?.nodes_json ??
     (draft.backtest_year === s.year ? s.initial.nodes : universe(draft.backtest_year).nodes)
   const sectors = [...new Set(nodes.map((n) => n.sector))]
+  const replacesRun = s.unsaved && (s.sim.step > 0 || s.events.length > 0 || s.sim !== s.initial)
+  const blocked = new Set(
+    draft.parameters_json.absorbing ? nodes.filter((n) => n.ever).map((n) => n.id) : [],
+  )
   const client = useQueryClient()
   const save = useMutation({
     mutationFn: (body: Scenario) =>
@@ -95,7 +99,16 @@ export default function ScenarioStudio() {
   function submit(mode: "save" | "run" | "export") {
     const parsed = spec.safeParse(draft)
     if (!parsed.success) {
-      setError("Check the name, event step (1–120) and magnitudes.")
+      const field = parsed.error.issues[0].path.at(-1)
+      setError(
+        field === "step"
+          ? "Correct the highlighted step."
+          : field === "name"
+            ? "Enter a name of up to 120 characters."
+            : field === "initial_selic"
+              ? "Starting Selic must be 0–50%."
+              : "Use a shock between −5,000 and 5,000 basis points.",
+      )
       return
     }
     if (draft.snapshot_id && !snapshot) {
@@ -104,6 +117,12 @@ export default function ScenarioStudio() {
     }
     const events = draft.events_json
     for (const a of events) {
+      if (a.type === "bailout_node" && blocked.has(a.target)) {
+        setError(
+          "Choose an entity that has not defaulted, or turn off the default mask before scheduling this bailout.",
+        )
+        return
+      }
       if (a.type === "sector_stress" && (!sectors.includes(a.target) || a.value < 0 || a.value > 1)) {
         setError("Choose a valid sector and stress from 0 to 1.")
         return
@@ -118,7 +137,6 @@ export default function ScenarioStudio() {
     if (mode === "save") save.mutate(body)
     if (mode === "run") {
       s.runScenario(body, id, snapshot)
-      s.notify("Schedule ready · press Play or Step +1")
     }
   }
   return (
@@ -200,28 +218,41 @@ export default function ScenarioStudio() {
               ))}
             </select>
           </label>
-          <label>
-            Description
-            <input
-              placeholder="Optional notes"
-              value={draft.description}
-              onChange={(e) => change({ description: e.target.value })}
-            />
-          </label>
-          <label>
-            Starting Selic (%)
-            <input
-              type="number"
-              min="0"
-              max="50"
-              step="0.25"
-              value={draft.initial_selic}
-              onChange={(e) => change({ initial_selic: +e.target.value })}
-            />
-          </label>
         </div>
+        <details className="scenario-inputs">
+          <summary>
+            Starting Selic {draft.initial_selic.toFixed(2)}% ·{" "}
+            {draft.description.trim() ? "View notes" : "Add notes"}
+          </summary>
+          <div className="field-grid">
+            <label>
+              Starting Selic (%)
+              <input
+                type="number"
+                min="0"
+                max="50"
+                step="0.25"
+                value={draft.initial_selic}
+                onChange={(e) => change({ initial_selic: +e.target.value })}
+              />
+            </label>
+            <label>
+              Description
+              <input
+                placeholder="Optional notes"
+                value={draft.description}
+                onChange={(e) => change({ description: e.target.value })}
+              />
+            </label>
+          </div>
+          <p>
+            {snapshot
+              ? "The selected snapshot starts at step zero for this scenario."
+              : "Link a saved snapshot to preserve the exact starting graph."}
+          </p>
+        </details>
         <div className="row">
-          <h3>Scheduled actions · {draft.events_json.length}</h3>
+          <h3>Scheduled actions ({draft.events_json.length})</h3>
           <button
             disabled={draft.events_json.length >= 120}
             onClick={() =>
@@ -243,81 +274,103 @@ export default function ScenarioStudio() {
           </button>
         </div>
         {draft.events_json.map((a, i) => (
-          <div className="event-row" key={i}>
-            <label>
-              Step
-              <input
-                type="number"
-                min={1}
-                max={120}
-                value={a.step}
-                onChange={(e) => edit(i, { step: +e.target.value })}
-              />
-            </label>
-            <label>
-              Action
-              <select
-                value={a.type}
-                onChange={(e) => {
-                  const type = e.target.value as ActionType
-                  edit(i, {
-                    type,
-                    target:
-                      type === "sector_stress" ? sectors[0] : type === "rate_shock" ? "" : nodes[0].id,
-                    value: type === "rate_shock" ? 300 : type === "sector_stress" ? 0.35 : 0,
-                  })
-                }}
-              >
-                {Object.entries(actions).map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {a.type === "rate_shock" ? (
-              <label>
-                Basis points
+          <div key={i} className="scheduled">
+            <div className="event-row">
+              <label className="event-step">
+                Step
                 <input
                   type="number"
-                  value={a.value}
-                  onChange={(e) => edit(i, { value: +e.target.value })}
+                  min={1}
+                  max={120}
+                  aria-invalid={!Number.isInteger(a.step) || a.step < 1 || a.step > 120}
+                  aria-describedby={"step-error-" + i}
+                  value={a.step || ""}
+                  onChange={(e) => edit(i, { step: +e.target.value })}
                 />
               </label>
-            ) : (
-              <label>
-                {a.type === "sector_stress" ? "Sector" : "Entity"}
-                <select value={a.target} onChange={(e) => edit(i, { target: e.target.value })}>
-                  {a.type === "sector_stress"
-                    ? sectors.map((n) => <option key={n}>{n}</option>)
-                    : nodes.map((n) => (
-                        <option key={n.id} value={n.id}>
-                          {n.name}
-                        </option>
-                      ))}
+              <label className="event-type">
+                Action
+                <select
+                  value={a.type}
+                  onChange={(e) => {
+                    const type = e.target.value as ActionType
+                    const target =
+                      type === "bailout_node"
+                        ? (nodes.find((node) => !blocked.has(node.id)) ?? nodes[0])
+                        : nodes[0]
+                    edit(i, {
+                      type,
+                      target:
+                        type === "sector_stress" ? sectors[0] : type === "rate_shock" ? "" : target.id,
+                      value: type === "rate_shock" ? 300 : type === "sector_stress" ? 0.35 : 0,
+                    })
+                  }}
+                >
+                  {Object.entries(actions).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
                 </select>
               </label>
+              {a.type === "rate_shock" ? (
+                <label>
+                  Basis points
+                  <input
+                    type="number"
+                    value={a.value}
+                    onChange={(e) => edit(i, { value: +e.target.value })}
+                  />
+                </label>
+              ) : (
+                <label>
+                  {a.type === "sector_stress" ? "Sector" : "Entity"}
+                  <select value={a.target} onChange={(e) => edit(i, { target: e.target.value })}>
+                    {a.type === "sector_stress"
+                      ? sectors.map((n) => <option key={n}>{n}</option>)
+                      : nodes.map((n) => {
+                          const unavailable = a.type === "bailout_node" && blocked.has(n.id)
+                          return (
+                            <option key={n.id} value={n.id} disabled={unavailable}>
+                              {n.name}
+                              {unavailable ? " · Blocked by default mask" : ""}
+                            </option>
+                          )
+                        })}
+                  </select>
+                </label>
+              )}
+              {a.type === "sector_stress" && (
+                <label className="event-magnitude">
+                  Stress Δ
+                  <input
+                    type="number"
+                    min="0"
+                    max="1"
+                    step=".05"
+                    value={a.value}
+                    onChange={(e) => edit(i, { value: +e.target.value })}
+                  />
+                </label>
+              )}
+              <button
+                aria-label="Remove action"
+                className="icon ghost"
+                onClick={() => change({ events_json: draft.events_json.filter((_, j) => j !== i) })}
+              >
+                <Trash2 />
+              </button>
+            </div>
+            {(!Number.isInteger(a.step) || a.step < 1 || a.step > 120) && (
+              <p className="error" id={"step-error-" + i}>
+                Step must be 1–120.
+              </p>
             )}
-            {a.type === "sector_stress" && (
-              <label>
-                Stress Δ
-                <input
-                  type="number"
-                  min="0"
-                  max="1"
-                  step=".05"
-                  value={a.value}
-                  onChange={(e) => edit(i, { value: +e.target.value })}
-                />
-              </label>
+            {a.type === "bailout_node" && blocked.has(a.target) && (
+              <p className="mask-reason">
+                The default mask prevents a bailout for this entity. Choose another target.
+              </p>
             )}
-            <button
-              aria-label="Remove action"
-              className="icon ghost"
-              onClick={() => change({ events_json: draft.events_json.filter((_, j) => j !== i) })}
-            >
-              <Trash2 />
-            </button>
           </div>
         ))}
         {!draft.events_json.length && (
@@ -325,11 +378,12 @@ export default function ScenarioStudio() {
             Add an action to set its step and target. Actions at the same step run from top to bottom.
           </p>
         )}
-        <p>
-          {snapshot
-            ? "The selected snapshot starts at step zero for this scenario."
-            : "This schedule uses workspace inputs. Link a saved snapshot to preserve an exact initial graph."}
-        </p>
+        {replacesRun && (
+          <p className="mask-reason">
+            Starting at step 0 replaces your unsaved run at step {s.sim.step}. Save a snapshot first to
+            keep it.
+          </p>
+        )}
         {error && (
           <p className="error" role="alert">
             {error}
@@ -347,7 +401,7 @@ export default function ScenarioStudio() {
           </button>
           <button className="primary" onClick={() => submit("run")}>
             <Play />
-            Apply scenario
+            {replacesRun ? "Restart with scenario" : "Apply scenario"}
           </button>
         </div>
       </div>

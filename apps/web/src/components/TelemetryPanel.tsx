@@ -1,18 +1,8 @@
 import { useMemo, useState } from "react"
 import { advance, metrics, years } from "@worldgraph/engine"
-import {
-  Activity,
-  TriangleAlert,
-  Unplug,
-  Share2,
-  TrendingDown,
-  ChartNoAxesCombined,
-  OctagonAlert,
-  ChartSpline,
-  ListFilter,
-} from "lucide-react"
+import { Activity, ChartSpline, ListFilter } from "lucide-react"
 import { useSim } from "../store/useSimStore"
-import { Info } from "./shared"
+import { Info, chartKeys } from "./shared"
 
 function Cascade() {
   const { sim, history, events } = useSim()
@@ -42,6 +32,10 @@ function Cascade() {
       <svg
         role="img"
         aria-label="Cascade chart"
+        tabIndex={0}
+        aria-describedby="cascade-point"
+        onKeyDown={(e) => chartKeys(e, at, points.length, setHover)}
+        onBlur={() => setHover(null)}
         viewBox="0 0 263 118"
         onMouseMove={(e) => {
           const box = e.currentTarget.getBoundingClientRect()
@@ -71,7 +65,7 @@ function Cascade() {
         )}
         {(["stressed", "defaulted"] as const).map((key) => {
           const line = points.map((p, i) => [x(i), y(p[key])].join(","))
-          const color = key === "stressed" ? "#efb65b" : "#ff768b"
+          const color = key === "stressed" ? "var(--gold)" : "var(--red)"
           return (
             <g key={key} stroke={color} strokeWidth="2" fill="none" strokeLinejoin="round">
               <polyline points={line.slice(0, pos + 1).join(" ")} />
@@ -80,9 +74,9 @@ function Cascade() {
             </g>
           )
         })}
-        <line x1={x(at)} x2={x(at)} y1="7" y2="96" stroke="#9eb9e0" opacity=".4" />
+        <line x1={x(at)} x2={x(at)} y1="7" y2="96" stroke="var(--muted)" opacity=".4" />
       </svg>
-      <div className="chart-key">
+      <div className="chart-key" aria-live="polite" id="cascade-point">
         <span>t{current.step}</span>
         <b className="red">● {current.defaulted} Defaulted</b>
         <b className="amber">● {current.stressed} Stressed</b>
@@ -94,36 +88,31 @@ export default function TelemetryPanel() {
   const { history, year, logs, source, provenance } = useSim()
   const [filter, setFilter] = useState("All")
   const m = history[history.length - 1]
+  const previous = history.at(-2)
+  const changes: Record<string, number> = previous
+    ? { Defaulted: m.defaulted - previous.defaulted, Stressed: m.stressed - previous.stressed }
+    : {}
   const empirical = source === "silo_v2"
   const available = !empirical || Boolean(provenance.matched_rj)
   const kpis = [
-    ["Defaulted", m.defaulted, OctagonAlert, "red", "Entities with latent stress z ≥ 0.85."],
-    [
-      "Stressed",
-      m.stressed,
-      TriangleAlert,
-      "amber",
-      "Entities with z between 0.45 and the default threshold.",
-    ],
-    ["Pruned lines", m.pruned, Unplug, "purple", "Liquidity lines removed by stress or intervention."],
+    ["Defaulted", m.defaulted, "red", "Entities with latent stress z ≥ 0.85."],
+    ["Stressed", m.stressed, "amber", "Entities with z between 0.45 and the default threshold."],
+    ["Pruned lines", m.pruned, "purple", "Liquidity lines removed by stress or intervention."],
     [
       "Distressed LCC",
       m.lcc,
-      Share2,
       "cyan",
       "Nodes in the largest connected distressed component. Direction is ignored.",
     ],
     [
       "NAV drawdown",
       m.drawdown.toFixed(1) + "%",
-      TrendingDown,
       "red",
       "Exposure-weighted modeled loss. Defaults incur a 65% haircut.",
     ],
     [
-      "GDD drift",
+      "GDD proxy",
       m.drift.toFixed(3),
-      ChartNoAxesCombined,
       "blue",
       "Live proxy using RMS change in weighted degree. Run Benchmark for distribution tests.",
     ],
@@ -138,8 +127,8 @@ export default function TelemetryPanel() {
           Step {m.step}
         </small>
       </div>
-      <div className="kpis grid grid-cols-2 gap-2">
-        {kpis.map(([name, val, Icon, color, hint]) => (
+      <div className="kpis">
+        {kpis.map(([name, val, color, hint]) => (
           <div className="kpi" key={name}>
             <div>
               <span>{name}</span>
@@ -147,7 +136,12 @@ export default function TelemetryPanel() {
             </div>
             <div className={color}>
               <b>{val}</b>
-              <Icon />
+              {Boolean(changes[name]) && (
+                <span title="Since previous step" className="change">
+                  {changes[name] > 0 ? "+" : ""}
+                  {changes[name]}
+                </span>
+              )}
             </div>
           </div>
         ))}

@@ -15,7 +15,7 @@ import {
   Zap,
 } from "lucide-react"
 import type { Params, ActionType } from "@worldgraph/engine"
-import { useSim, presets, endDate } from "../store/useSimStore"
+import { useSim, presets, endDate, replaceRun } from "../store/useSimStore"
 import { api, type GraphData } from "../api/client"
 import { errorText } from "./shared"
 
@@ -50,20 +50,22 @@ export function Connector() {
       ),
     onSuccess: (g) => {
       if (useSim.getState().year !== g.backtest_year) return
-      useGraph(g)
-      const statuses = Object.values(g.silo_provenance.feeds ?? {}).map((row) => row.status)
-      const issue = statuses.includes(401)
-        ? "Token rejected"
-        : statuses.includes(429)
-          ? "SILO rate limited"
-          : statuses.includes(402) || statuses.includes(403)
-            ? "Restricted SILO access"
-            : "SILO unavailable"
-      notify(
-        g.source === "catalog"
-          ? issue + " · 44-entity fallback loaded"
-          : `SILO synced · ${g.nodes_json.length} entities${g.silo_provenance.partial ? " · Partial coverage" : ""}`,
-      )
+      replaceRun(g.source === "catalog" ? "offline catalog" : "SILO graph", () => {
+        useGraph(g)
+        const statuses = Object.values(g.silo_provenance.feeds ?? {}).map((row) => row.status)
+        const issue = statuses.includes(401)
+          ? "Token rejected"
+          : statuses.includes(429)
+            ? "SILO rate limited"
+            : statuses.includes(402) || statuses.includes(403)
+              ? "Restricted SILO access"
+              : "SILO unavailable"
+        notify(
+          g.source === "catalog"
+            ? issue + " · 44-entity fallback loaded"
+            : `SILO synced · ${g.nodes_json.length} entities${g.silo_provenance.partial ? " · Partial coverage" : ""}`,
+        )
+      })
     },
     onSettled: () => {
       if (token.current) token.current.value = ""
@@ -72,7 +74,12 @@ export function Connector() {
   const freshness = Object.entries(provenance.freshness ?? {})
   const feeds = Object.entries(provenance.feeds ?? {})
   return (
-    <details className="connector">
+    <details
+      className="connector"
+      onToggle={(e) => {
+        if (e.currentTarget.open) e.currentTarget.scrollIntoView({ block: "nearest" })
+      }}
+    >
       <summary>
         <Database /> SILO v2{" "}
         <span className={"pill " + (source === "silo_v2" ? "mint" : "")}>
@@ -154,12 +161,13 @@ export function Connector() {
 }
 
 export default function ControlSidebar() {
-  const { sim, preset, setPreset, configure, overlay, act, selected, year } = useSim()
+  const { sim, preset, setPreset, configure, overlay, act, selected, year, asOf } = useSim()
   const [pick, setPick] = useState("")
   const target =
     sim.nodes.find((n) => n.id === (selected || pick)) ??
     sim.nodes.find((n) => n.z < 0.85) ??
     sim.nodes[0]
+  const blocked = target.ever && sim.params.absorbing
   const inject = (type: ActionType) => act({ step: sim.step, type, target: target.id, value: 0 })
   return (
     <aside className="control rail" aria-label="Simulation controls">
@@ -173,7 +181,13 @@ export default function ControlSidebar() {
           {presets.map((name, i) => {
             const Icon = icons[i]
             return (
-              <button key={name} aria-pressed={preset === name} onClick={() => setPreset(name)}>
+              <button
+                key={name}
+                aria-pressed={preset === name}
+                onClick={() => {
+                  if (preset !== name) replaceRun(name, () => setPreset(name))
+                }}
+              >
                 <Icon />
                 {name}
               </button>
@@ -203,7 +217,7 @@ export default function ControlSidebar() {
                   value={value}
                   aria-label={name}
                   style={{
-                    background: `linear-gradient(to right,var(--blue) ${(100 * (value - min)) / (max - min)}%,var(--line) 0)`,
+                    background: `linear-gradient(to right,var(--accent) ${(100 * (value - min)) / (max - min)}%,var(--track) 0)`,
                   }}
                   onChange={(e) => configure({ [key]: Number(e.target.value) } as Partial<Params>)}
                 />
@@ -252,16 +266,26 @@ export default function ControlSidebar() {
           <button className="danger" onClick={() => inject("default_node")}>
             <Zap /> Default
           </button>
-          <button className="success" onClick={() => inject("bailout_node")}>
+          <button
+            className="success"
+            disabled={blocked}
+            aria-describedby={blocked ? "control-mask" : undefined}
+            onClick={() => inject("bailout_node")}
+          >
             <ShieldPlus /> Bailout
           </button>
         </div>
+        {blocked && (
+          <p id="control-mask" className="mask-reason">
+            The default mask prevents a bailout after default. Change it in WorldGraph above.
+          </p>
+        )}
         <button className="cut" onClick={() => inject("cut_liquidity")}>
           <Unplug />
           Cut liquidity lines
         </button>
       </section>
-      <Connector key={year} />
+      <Connector key={year + "-" + asOf} />
     </aside>
   )
 }

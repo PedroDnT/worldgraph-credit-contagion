@@ -64,4 +64,14 @@ export async function benchmark(
   const phantom = batch.worldgraph.reduce((a, r) => a + r.phantom, 0) / count
   return { results, fan: fan(batch.worldgraph), phantom }
 }
-export type Report = Awaited<ReturnType<typeof benchmark>>
+export type Report = Awaited<ReturnType<typeof benchmark>> & {
+  context?: {
+    step: number
+    nodeCount: number
+    edgeCount: number
+    scenario: string
+    asOf: string
+    source: string
+    seed: number
+  }
+}

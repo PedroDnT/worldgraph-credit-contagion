@@ -14,8 +14,9 @@ import {
   X,
 } from "lucide-react"
 import type { Year } from "@worldgraph/engine"
-import { useSim } from "./store/useSimStore"
-import { api, snapshotsQuery } from "./api/client"
+import { useSim, replaceRun } from "./store/useSimStore"
+import { healthQuery, snapshotsQuery } from "./api/client"
+import { Dialog } from "./components/shared"
 import GraphCanvas from "./components/GraphCanvas"
 import ControlSidebar from "./components/ControlSidebar"
 import TelemetryPanel from "./components/TelemetryPanel"
@@ -33,7 +34,7 @@ function Header() {
         <svg viewBox="0 0 36 36" width="31" height="31" fill="none" aria-hidden="true">
           <path
             d="M18 3 32 11v14l-14 8L4 25V11Z M4 11l14 8 14-8M18 19v14M4 25l14-22 14 22Z"
-            stroke="#79bcff"
+            stroke="currentColor"
             strokeWidth="1.7"
             strokeLinejoin="round"
           />
@@ -46,7 +47,7 @@ function Header() {
             [4, 11],
             [18, 19],
           ].map(([x, y]) => (
-            <circle key={x + "-" + y} cx={x} cy={y} r="3" fill="#9bd2ff" stroke="#101a29" />
+            <circle key={x + "-" + y} cx={x} cy={y} r="3" fill="currentColor" stroke="var(--panel)" />
           ))}
         </svg>
         <strong>WorldGraph</strong>
@@ -58,7 +59,10 @@ function Header() {
           <select
             value={year}
             aria-label="Historical backtest year"
-            onChange={(e) => setYear(Number(e.target.value) as Year)}
+            onChange={(e) => {
+              const next = Number(e.target.value) as Year
+              replaceRun(String(next), () => setYear(next))
+            }}
           >
             {[2022, 2023, 2024, 2025, 2026].map((y) => (
               <option key={y} value={y}>
@@ -75,7 +79,7 @@ function Header() {
               value={snapshotId ?? ""}
               onChange={(e) => {
                 const snap = snapshots.find((s) => s.id === e.target.value)
-                if (snap) useGraph(snap)
+                if (snap) replaceRun(snap.label, () => useGraph(snap))
                 else open("snapshots")
               }}
             >
@@ -101,15 +105,20 @@ function Header() {
         </div>
       </div>
       <nav>
-        <button aria-label="Universe" onClick={() => open("entities")}>
+        <button title="Universe" aria-label="Universe" onClick={() => open("entities")}>
           <Database />
           <span>Universe</span>
         </button>
-        <button aria-label="Scenario Studio" onClick={() => open("scenario")}>
+        <button title="Scenario Studio" aria-label="Scenario Studio" onClick={() => open("scenario")}>
           <Workflow />
           <span>Scenario Studio</span>
         </button>
-        <button className="primary" aria-label="Benchmark" onClick={() => open("benchmark")}>
+        <button
+          title="Benchmark"
+          className="benchmark-link"
+          aria-label="Benchmark"
+          onClick={() => open("benchmark")}
+        >
           <ChartNoAxesCombined />
           <span>Benchmark</span>
         </button>
@@ -126,13 +135,53 @@ function Header() {
   )
 }
 
+function ReplaceRun() {
+  const { pending, open, sim, events } = useSim()
+  if (!pending) return null
+  return (
+    <Dialog title={"Switch to " + pending.destination + "?"} variant="narrow">
+      <div className="stack">
+        <p>
+          Your current run is at step {sim.step}
+          {events.length > 0 &&
+            " with " + events.length + " scheduled action" + (events.length === 1 ? "" : "s")}
+          . Restarting replaces this run and its unsaved changes. Saved snapshots stay available.
+        </p>
+        <div className="dialog-actions">
+          <button onClick={() => open(null)}>Keep run</button>
+          <button onClick={() => open("save")}>Save &amp; switch</button>
+          <button
+            className="danger"
+            onClick={() => {
+              open(null)
+              pending.apply()
+            }}
+          >
+            Restart
+          </button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
 export default function App() {
-  const { playing, speed, step, modal, open, notice, notify, source, asOf, scenarioName, provenance } =
-    useSim()
+  const {
+    playing,
+    speed,
+    step,
+    modal,
+    open,
+    focusMode,
+    notice,
+    notify,
+    source,
+    asOf,
+    scenarioName,
+    provenance,
+  } = useSim()
   const [panel, setPanel] = useState("")
   const health = useQuery({
-    queryKey: ["health"],
-    queryFn: () => api<{ storage: string }>("health"),
+    ...healthQuery,
     refetchInterval: 30000,
   })
   useEffect(() => {
@@ -148,15 +197,17 @@ export default function App() {
   useEffect(() => {
     function key(e: KeyboardEvent) {
       const s = useSim.getState()
-      if (s.modal || e.ctrlKey || e.metaKey || e.altKey) return
+      if (s.modal || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key === "Escape") {
+        if (!s.selected && !s.search) useSim.setState({ focusMode: false })
         s.select(null)
         setPanel("")
         useSim.setState({ search: "" })
         return
       }
-      if ((e.target as HTMLElement)?.closest("input,textarea,button,select,summary,[contenteditable]"))
-        return
+      const element = e.target as HTMLElement
+      if (element?.closest("input,textarea,select,summary,[contenteditable]")) return
+      if (e.key === " " && element?.closest("button")) return
       if (e.key === " ") {
         e.preventDefault()
         s.play()
@@ -166,6 +217,7 @@ export default function App() {
         s.step()
       }
       if (e.key.toLowerCase() === "r") s.reset()
+      if (e.key.toLowerCase() === "f" && !e.repeat) useSim.setState({ focusMode: !s.focusMode })
     }
     document.addEventListener("keydown", key)
     return () => document.removeEventListener("keydown", key)
@@ -173,7 +225,7 @@ export default function App() {
   return (
     <div className="app">
       <Header />
-      <div className={"workspace " + panel}>
+      <div className={"workspace " + panel + (focusMode ? " focus-mode" : "")}>
         <ControlSidebar />
         <GraphCanvas />
         <TelemetryPanel />
@@ -185,12 +237,14 @@ export default function App() {
           Controls
         </button>
         <span>
-          <i className={health.data ? "connected" : ""} />
-          {health.data
-            ? health.data.storage === "sqlite"
-              ? "Local SQLite"
-              : health.data.storage
-            : "API offline"}
+          <i className={health.data && !health.isError ? "connected" : ""} />
+          {health.isPending
+            ? "Connecting…"
+            : health.data && !health.isError
+              ? health.data.storage === "sqlite"
+                ? "Local SQLite"
+                : health.data.storage
+              : "API offline"}
         </span>
         <span className="source">
           {source === "catalog"
@@ -204,7 +258,11 @@ export default function App() {
           </button>
         )}
         <div className="shortcuts">
-          <kbd>Space</kbd> Play / Pause <kbd>→</kbd> Step <kbd>R</kbd> Reset <kbd>Esc</kbd> Deselect
+          <kbd>Space</kbd> Play / Pause <kbd>→</kbd> Step <kbd>R</kbd> Reset{" "}
+          <span className="focus-keys">
+            <kbd>F</kbd> Focus
+          </span>{" "}
+          <kbd>Esc</kbd> Deselect
         </div>
         <button className="mobile-btn" onClick={() => setPanel(panel === "right" ? "" : "right")}>
           Telemetry
@@ -212,10 +270,11 @@ export default function App() {
         </button>
       </footer>
       {(modal === "entities" || modal === "snapshots" || modal === "save") && <UniverseSnapshotModal />}
+      {modal === "replace" && <ReplaceRun />}
       {modal === "scenario" && <ScenarioStudio />}
       {modal === "guide" && <GuideModal />}
       {modal === "benchmark" && <BenchmarkDrawer />}
-      {notice && (
+      {notice && !modal && (
         <div role="status" className="toast floating">
           {notice}
           <button className="icon ghost" aria-label="Dismiss" onClick={() => notify("")}>

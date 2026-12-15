@@ -2,8 +2,8 @@ import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Plus, Globe, Trash2, Save, ArrowRight, Check, FolderOpen } from "lucide-react"
 import { catalog, layout, universe, type Entity, type Edge } from "@worldgraph/engine"
-import { api, snapshotsQuery, type Snapshot, type Diff } from "../api/client"
-import { useSim, addEntity, snapshotPayload } from "../store/useSimStore"
+import { api, healthQuery, snapshotsQuery, type Snapshot, type Diff } from "../api/client"
+import { useSim, addEntity, snapshotPayload, replaceRun } from "../store/useSimStore"
 import { Dialog, shortName, typeLabels, money, tone, errorText, relationNames } from "./shared"
 
 function SaveSnapshot() {
@@ -17,15 +17,23 @@ function SaveSnapshot() {
       api<Snapshot>("snapshots", { body: { ...snapshotPayload(s), label: label.trim() } }),
     onSuccess: (data) => {
       client.invalidateQueries({ queryKey: ["snapshots"] })
-      useSim.setState({ snapshotId: data.id })
+      const current = useSim.getState()
+      // A late response may refresh the list, but cannot switch a dismissed dialog.
+      if (current.sim !== s.sim || current.modal !== "save" || current.pending !== s.pending) return
+      useSim.setState({ snapshotId: data.id, unsaved: false })
       s.open(null)
-      s.notify("Saved snapshot · " + data.label)
+      s.pending?.apply()
+      if (!s.pending || !useSim.getState().notice) s.notify("Saved snapshot · " + data.label)
     },
   })
   return (
     <Dialog
       title="Save snapshot"
-      subtitle="Keep this graph, its inputs and its random state for replay."
+      subtitle={
+        s.pending
+          ? "Save the current run before switching to " + s.pending.destination + "."
+          : "Keep this graph, its inputs and its random state for replay."
+      }
       variant="narrow"
     >
       <form
@@ -57,7 +65,7 @@ function SaveSnapshot() {
         {save.isError && <p className="error">{errorText(save.error)}</p>}
         <button className="primary" disabled={!label.trim() || save.isPending}>
           <Save />
-          {save.isPending ? "Saving…" : "Save to database"}
+          {save.isPending ? "Saving…" : s.pending ? "Save & switch" : "Save to database"}
         </button>
       </form>
     </Dialog>
@@ -190,7 +198,7 @@ function MiniGraph({ snap, changed, color }: { snap: Snapshot; changed: Edge[]; 
                 y1={from.y}
                 x2={to.x}
                 y2={to.y}
-                stroke={highlights.has(e.id) ? color : "#334863"}
+                stroke={highlights.has(e.id) ? color : "#515c61"}
                 strokeWidth={highlights.has(e.id) ? 2.3 : 0.8}
               />
             )
@@ -223,8 +231,8 @@ function Compare({ a, b }: { a: Snapshot; b: Snapshot }) {
   return (
     <div className="note stack">
       <div className="compare-grid">
-        <MiniGraph snap={a} changed={diff.removed_edges} color="#ff7e91" />
-        <MiniGraph snap={b} changed={[...diff.added_edges, ...diff.ignited]} color="#50d6b0" />
+        <MiniGraph snap={a} changed={diff.removed_edges} color="#ff8c82" />
+        <MiniGraph snap={b} changed={[...diff.added_edges, ...diff.ignited]} color="#8ad9bd" />
       </div>
       <p>
         <b className="red">{diff.removed_edges.length} removed links</b> ·{" "}
@@ -261,6 +269,7 @@ function Snapshots() {
   const { open, useGraph, snapshotId } = useSim()
   const client = useQueryClient()
   const { data: items = [], error, isLoading } = useQuery(snapshotsQuery)
+  const health = useQuery(healthQuery)
   const [pair, setPair] = useState<string[]>([])
   const [deleting, setDeleting] = useState("")
   const remove = useMutation({
@@ -314,6 +323,16 @@ function Snapshots() {
                 {s.silo_provenance.partial ? "· Partial" : ""} · Step{" "}
                 {s.silo_provenance.replay?.step ?? 0}
               </p>
+              {health.data?.pyg_export && (
+                <a
+                  className="pyg-link"
+                  download
+                  href={"/api/snapshots/" + s.id + "/export/pyg"}
+                  aria-label={"Download PyG for " + s.label}
+                >
+                  Download PyG (.pt)
+                </a>
+              )}
               {s.silo_provenance.feeds && (
                 <details>
                   <summary>Provenance</summary>
@@ -338,7 +357,7 @@ function Snapshots() {
               </>
             ) : (
               <>
-                <button onClick={() => useGraph(s)}>
+                <button onClick={() => replaceRun(s.label, () => useGraph(s))}>
                   <FolderOpen />
                   Load
                 </button>

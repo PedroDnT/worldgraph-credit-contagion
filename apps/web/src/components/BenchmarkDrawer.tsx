@@ -5,9 +5,9 @@ import { metrics, type Model } from "@worldgraph/engine"
 import { useSim } from "../store/useSimStore"
 import { api, benchmarksQuery, type Observations, type Benchmark } from "../api/client"
 import { benchmark, models, type Report } from "../api/benchmark"
-import { Dialog, download, errorText } from "./shared"
+import { Dialog, download, errorText, chartKeys } from "./shared"
 
-const colors = { worldgraph: "#70b7ff", static: "#f2bc61", hazard: "#b79afa" }
+const colors = { worldgraph: "var(--accent)", static: "var(--gold)", hazard: "var(--purple)" }
 const names = { worldgraph: "WorldGraph", static: "Static GWM", hazard: "Independent hazard" }
 function Plot({ data, mode }: { data: Report; mode: "fan" | "drift" }) {
   const [point, setPoint] = useState<number | null>(null)
@@ -30,13 +30,17 @@ function Plot({ data, mode }: { data: Report; mode: "fan" | "drift" }) {
   return (
     <div className="chart">
       <div className="row">
-        <h4>{fan ? "NAV drawdown · P10 to P90" : "Graph distribution discrepancy"}</h4>
+        <h3>{fan ? "NAV drawdown · P10 to P90" : "Graph distribution discrepancy"}</h3>
         <code>k = {labels[index]}</code>
       </div>
       <svg
         viewBox="0 0 490 190"
         role="img"
         aria-label={fan ? "Monte Carlo fan chart" : "GDD drift curves"}
+        tabIndex={0}
+        aria-describedby={mode + "-value"}
+        onKeyDown={(e) => chartKeys(e, index, labels.length, setPoint)}
+        onBlur={() => setPoint(null)}
         onMouseLeave={() => setPoint(null)}
         onMouseMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect(),
@@ -56,7 +60,7 @@ function Plot({ data, mode }: { data: Report; mode: "fan" | "drift" }) {
               x2="470"
               y1={y(max * p)}
               y2={y(max * p)}
-              stroke="#2b3b52"
+              stroke="var(--line)"
               strokeDasharray="3 3"
             />
             <text x="42" y={y(max * p) + 3} textAnchor="end">
@@ -72,12 +76,13 @@ function Plot({ data, mode }: { data: Report; mode: "fan" | "drift" }) {
         {fan && (
           <polygon
             points={[...coords("static"), ...coords("hazard").reverse()].join(" ")}
-            fill="#609df633"
-            stroke="#5d9ce8"
+            fill="var(--accent)"
+            fillOpacity="0.14"
+            stroke="var(--accent)"
             strokeOpacity=".45"
           />
         )}
-        <line x1={x(index)} x2={x(index)} y1="15" y2="163" stroke="#657b9a" strokeDasharray="2 3" />
+        <line x1={x(index)} x2={x(index)} y1="15" y2="163" stroke="var(--muted)" strokeDasharray="2 3" />
         {series.map((k) => (
           <g key={k}>
             <polyline fill="none" stroke={colors[k]} strokeWidth="2" points={coords(k).join(" ")} />
@@ -87,7 +92,7 @@ function Plot({ data, mode }: { data: Report; mode: "fan" | "drift" }) {
           </g>
         ))}
       </svg>
-      <div className="row">
+      <div className="row" aria-live="polite" id={mode + "-value"}>
         {(fan ? (["hazard", "worldgraph", "static"] as const) : models).map((k) => (
           <span key={k} style={{ color: fan ? colors.worldgraph : colors[k] }}>
             {fan ? { hazard: "P10", worldgraph: "P50", static: "P90" }[k] : names[k]}{" "}
@@ -103,10 +108,20 @@ function Results({ report }: { report: Report }) {
   const r = report.results
   return (
     <>
-      <div className="note">
-        <h4>
+      <div className="note report-context">
+        <h3>
           {r.rollout_count} runs per model · {r.reference}
-        </h4>
+        </h3>
+        {report.context ? (
+          <p>
+            {report.context.scenario} · {report.context.source} · {report.context.asOf}
+            <br />
+            Step {report.context.step} · {report.context.nodeCount} nodes · {report.context.edgeCount}{" "}
+            active edges · Seed {report.context.seed}
+          </p>
+        ) : (
+          <p>Earlier report. Starting graph details were not recorded.</p>
+        )}
         <p>
           {r.empirical
             ? `User-supplied observations · ${r.reference_count} reference paths · ${r.calibration_count} held out for calibration`
@@ -168,7 +183,23 @@ export default function BenchmarkDrawer() {
       return benchmark(sim, events, count, panel, cancel.current.signal)
     },
     onSuccess: (r) => {
-      setReport(r)
+      setReport({
+        ...r,
+        context: {
+          step: sim.step,
+          nodeCount: sim.nodes.length,
+          edgeCount: sim.edges.filter((e) => !e.pruned).length,
+          scenario: s.scenarioName || s.preset || "Workspace",
+          asOf: s.asOf,
+          source:
+            s.source === "catalog"
+              ? "Modeled catalog"
+              : s.provenance.partial
+                ? "SILO + model (partial)"
+                : "SILO + model",
+          seed: sim.seed,
+        },
+      })
       setStored(false)
     },
     onError: (e) => setFailure(errorText(e)),
@@ -216,7 +247,8 @@ export default function BenchmarkDrawer() {
       subtitle="Compare propagation over the next 12 steps."
     >
       <div className="stack">
-        <div className="row">
+        <div className="row run-controls">
+          <h3>Next run</h3>
           <div className="segment">
             {[50, 100].map((n) => (
               <button
@@ -250,6 +282,12 @@ export default function BenchmarkDrawer() {
             )}
           </button>
         </div>
+        {report && report.results.rollout_count !== count && (
+          <p className="amber" role="status">
+            Next run uses {count} paths. The report below uses {report.results.rollout_count}. Save and
+            export keep the completed result.
+          </p>
+        )}
         {!sim.params.dynamic && (
           <p className="amber">
             Dynamic rewiring is off. WorldGraph and Static GWM will use the same topology.
@@ -312,6 +350,7 @@ export default function BenchmarkDrawer() {
             </button>
             {panel && (
               <button
+                disabled={run.isPending}
                 onClick={() => {
                   setPanel(null)
                   setReport(null)
@@ -329,7 +368,7 @@ export default function BenchmarkDrawer() {
         )}
         {!report && !run.isPending && (
           <div className="note">
-            <h4>What this tests</h4>
+            <h3>What this tests</h3>
             <p>
               Matched seeds isolate dynamic topology, fixed edges and independent hazard. The fan shows
               the central 80% of simulated WorldGraph losses. Lower GDD indicates greater similarity to
