@@ -4,6 +4,18 @@ A local research workbench for exploring how credit stress travels through Brazi
 
 **Interpretation matters.** Catalog exposures, historical scenarios, event labels, drawdown targets and model parameters are illustrative. They are not a verified list of defaults or a fitted forecast. The simulator uses hand-set recurrent transitions. Live previews can be partial, and some feeds lack original publication timestamps.
 
+## The Silent Fund
+
+**Can a fund fail even if it owns none of the defaulted debt?** Beacon’s entire stress history is hidden. The model searches 3,507 possible networks for the links that explain the readings from the other seven funds.
+
+[Open the standalone HTML file](apps/web/public/The-Silent-Fund.html) and choose **Download raw file** on GitHub. Open the downloaded file in a browser. It runs offline. Choose **Infer the links**, hide Harbor’s feed, then restore it and reveal the outcome.
+
+![The Silent Fund shows the two links shared by all 14 matching networks](apps/web/silent-fund/preview.png)
+
+The [inference code](apps/web/silent-fund/model.js) uses only the first eight steps. The same simulator generates the synthetic case and evaluates candidates. This exercise demonstrates which links can be inferred under fixed assumptions. Real-world forecasting accuracy remains untested.
+
+After installing dependencies, run `pnpm --filter @worldgraph/web silent-fund` to rebuild the file. Run `pnpm test` to verify the model and check that the bundled HTML matches the source. The development server also serves [the demo](http://localhost:5173/The-Silent-Fund.html).
+
 ## Run
 
 For a local stack with persistent SQLite and no keys, run the following from the repository root.

@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "silent-fund": "node silent-fund/build.mjs",
+    "test:silent-fund": "node --test silent-fund/model.test.js && node silent-fund/build.mjs --check",
     "build": "vite build",
     "typecheck": "tsc"
   },
