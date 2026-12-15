@@ -11,7 +11,8 @@ const p = JSON.parse(fs.readFileSync(0, "utf8"))
 const ids = Object.keys(p)
   .filter((k) => p[k][2] + p[k][3] > 0)
   .sort()
-const issuer = universe(2023, ["amer3"], false).nodes[0]
+const ticker = process.argv[1] ?? "amer3"
+const issuer = universe(2023, [ticker], false).nodes[0]
 const nodes = [
   issuer,
   ...ids.map((id) => ({
@@ -45,14 +46,14 @@ function link(source, target, weight) {
   })
 }
 for (const k of ids) {
-  if (p[k][2]) link("amer3", k, p[k][2])
+  if (p[k][2]) link(ticker, k, p[k][2])
   for (const [target, v] of p[k][7]) link(target, k, v / p[k][1])
 }
 let a = initialize({ nodes, edges }, parameters(2023), 42),
   b = a
 const output = Object.fromEntries(ids.map((id) => [id, []]))
 for (let i = 1; i <= 12; i++) {
-  a = advance(a, [{ step: 1, type: "default_node", target: "amer3", value: 0 }])
+  a = advance(a, [{ step: 1, type: "default_node", target: ticker, value: 0 }])
   b = advance(b)
   if ([1, 3, 6, 12].includes(i))
     a.nodes.slice(1).forEach((n, j) => output[n.id].push([n.z, b.nodes[j + 1].z]))

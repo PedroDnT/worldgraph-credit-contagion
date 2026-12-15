@@ -1,4 +1,4 @@
-"""Rebuild December holdings from public CVM archives and compare SILO samples."""
+"""Rebuild Americanas or Light holdings from public CVM archives and compare SILO samples."""
 
 import csv
 import gzip
@@ -12,13 +12,28 @@ import zipfile
 from collections import defaultdict
 from pathlib import Path
 
+light = "--light" in sys.argv
+folder = Path(__file__).resolve().parents[1] / ("light" if light else "americanas")
+month_id = "202303" if light else "202212"
+date = "2023-03-31" if light else "2022-12-31"
+issuers = (
+    ("03378521000175", "60444437000146", "01917818000136")
+    if light
+    else ("00776574000156", "33014556000196", "00776574000660")
+)
+
 
 def fetch(url):
     return subprocess.check_output(["curl", "-fsSL", "--retry", "2", url])
 
 
 def cvm(path):
-    data = fetch("https://dados.cvm.gov.br/dados/FI/DOC/" + path)
+    cache = Path("test-results/light") / Path(path).name
+    data = (
+        cache.read_bytes()
+        if light and cache.is_file()
+        else fetch("https://dados.cvm.gov.br/dados/FI/DOC/" + path)
+    )
     print(
         path, len(data), hashlib.sha256(data).hexdigest(), file=sys.stderr, flush=True
     )
@@ -42,25 +57,29 @@ def rows(z, file, needle):
 
 
 def deliveries():
-    z = cvm("ENTREGA/DADOS/HIST/fi_entrega_documento_2022.zip")
+    z = cvm(f"ENTREGA/DADOS/HIST/fi_entrega_documento_{date[:4]}.zip")
     d = defaultdict(list)
-    for r in rows(z, "fi_entrega_documento_202212.csv", b";CDA;"):
-        if r["Data_Fim_Competencia"] == "2022-12-31":
+    for r in rows(z, f"fi_entrega_documento_{month_id}.csv", b";CDA;"):
+        if r["Data_Fim_Competencia"] == date:
             d[cnpj(r["CNPJ_Fundo_Classe"])].append(
                 (r["Data_Hora_Entrega"][:10], r["Ativo"], r["ID_Documento"])
             )
     return d
 
 
-cutoff = "2023-01-10"
+cutoff = "2023-04-10" if light else "2023-01-10"
 
 
 def portfolio():
     delivery = deliveries()
-    z = cvm("CDA/DADOS/HIST/cda_fi_2022.zip")
+    z = cvm(
+        "CDA/DADOS/cda_fi_202303.zip" if light else "CDA/DADOS/HIST/cda_fi_2022.zip"
+    )
 
     def month(key):
-        return rows(z, "cda_fi_" + key + "_2022.csv", b";2022-12-31;")
+        return rows(
+            z, f"cda_fi_{key}_{month_id if light else 2022}.csv", f";{date};".encode()
+        )
 
     nav = {}
     names = {}
@@ -88,18 +107,20 @@ def portfolio():
                 continue
             if block == 4:
                 code = r["CD_ATIVO"]
-                if code == "AMER3" and allowed(r):
+                if code == ("LIGT3" if light else "AMER3") and allowed(r):
                     stock.add(key)
-                if code not in codes or r["TP_APLIC"] != "Debêntures":
+                is_bond = (
+                    r["CD_ISIN"].startswith(("BRLIGHDB", "BRLGERDB", "BRLIGTDB"))
+                    if light
+                    else code in codes
+                )
+                if not is_bond or r["TP_APLIC"] != "Debêntures":
                     continue
             else:
                 code = cnpj(r["CPF_CNPJ_EMISSOR"])
-                if code == "00776574000660" and r["TP_ATIVO"] == "CCB":
+                if not light and code == "00776574000660" and r["TP_ATIVO"] == "CCB":
                     ccbs.append((key, value))
-                if (
-                    code not in {"00776574000156", "33014556000196", "00776574000660"}
-                    or r["TP_APLIC"] != "Debêntures"
-                ):
+                if code not in issuers or r["TP_APLIC"] != "Debêntures":
                     continue
             bonds[key].append((code, value, r["DT_CONFID_APLIC"], allowed(r)))
     weights = {
@@ -148,6 +169,8 @@ def portfolio():
             bonds.get(key, []),
             out[key],
         ]
+    if light:
+        return portfolios, ccbs
     # Retrospective inventory only. These totals never enter the model.
     samples = []
     mix = defaultdict(float)
@@ -204,11 +227,17 @@ def portfolio():
 
 
 def prices(p):
-    z = cvm("INF_DIARIO/DADOS/inf_diario_fi_202301.zip")
+    period = "202304" if light else "202301"
+    days = (
+        ("03", "10", "11", "18", "28")
+        if light
+        else ("02", "10", "11", "12", "13", "19", "31")
+    )
+    z = cvm(f"INF_DIARIO/DADOS/inf_diario_fi_{period}.zip")
     prices = defaultdict(dict)
-    for r in rows(z, "inf_diario_fi_202301.csv", b";2023-01-"):
+    for r in rows(z, f"inf_diario_fi_{period}.csv", b";2023-"):
         k = cnpj(r["CNPJ_FUNDO"])
-        if k in p and r["DT_COMPTC"][-2:] in ("02", "10", "11", "12", "13", "19", "31"):
+        if k in p and r["DT_COMPTC"][-2:] in days:
             prices[k][r["DT_COMPTC"][-2:]] = float(r["VL_QUOTA"] or 0)
     return prices
 
@@ -216,13 +245,13 @@ def prices(p):
 def silo():
     api = "https://zcjbtpxuhdekpwcxmepn.supabase.co/functions/v1/silo-api/v2/"
     docs = {}
-    for issuer in ("00776574000156", "33014556000196", "00776574000660"):
+    for issuer in issuers:
         r = json.loads(
             fetch(
                 api
                 + "funds/debentures?holding="
                 + issuer
-                + "&from=2022-12-01&to=2022-12-31&limit=10"
+                + f"&from={date[:8]}01&to={date}&limit=10"
             )
         )
         docs[issuer] = [(x["cnpj"], x["vl_merc_pos_final"]) for x in r["data"]]
@@ -237,4 +266,4 @@ blob = gzip.compress(
     mtime=0,
 )
 print(len(blob), file=sys.stderr)
-Path(__file__).with_name("inputs.json.gz").write_bytes(blob)
+(folder / "inputs.json.gz").write_bytes(blob)

@@ -275,180 +275,313 @@
         gap: 9px;
       }
     }
+
+    [hidden],
+    body.light .amer,
+    body:not(.light) .lightOnly {
+      display: none !important;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin: 18px 0 0;
+    }
+    .tabs a {
+      padding: 8px 14px;
+      border: 1px solid #42605b;
+      border-radius: 9px;
+      text-decoration: none;
+      color: #c1d3ce;
+    }
+    .tabs [aria-current] {
+      color: #092717;
+      background: #bef0a8;
+    }
+    .twins {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 24px 0;
+    }
+    .twins article {
+      background: #102521;
+      padding: 20px;
+      border: 1px solid #294740;
+      border-radius: 16px;
+    }
+    .twins .metric {
+      grid-template-columns: 105px 1fr 42px;
+    }
+    .twins .bar {
+      grid-area: auto;
+      height: 14px;
+    }
+    .twins h2 {
+      margin: 6px 0 12px;
+    }
+    .twins p {
+      font-size: 15px;
+      margin-top: 14px;
+    }
+    .twins select {
+      margin: 0;
+    }
+    @media (max-width: 850px) {
+      .twins {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 660px) {
+      .tabs a {
+        font-size: 14px;
+        padding: 8px 10px;
+      }
+    }
   </style>
   <main>
     <header>
-      <b>WorldGraph</b><a href="#fundos">1.123 fundos</a><a href="/workbench">Simulador ↗</a>
+      <b>WorldGraph</b><a id="browse" href="#fundos">1.123 fundos</a><a href="/workbench">Simulador ↗</a>
     </header>
-    <section>
-      <span class="tag">Americanas · Janeiro de 2023</span>
-      <h1>O risco escondido nas cotas</h1>
+    <nav class="tabs" aria-label="Estudo">
+      <a href="?caso=americanas">Americanas</a><a href="?caso=light">Light</a
+      ><a href="?caso=comparar">Comparar crises</a>
+    </nav>
+    <section id="comparison" hidden>
+      <span class="tag">Mesmo modelo · Seis pregões · 2023</span>
+      <h1>O grafo encontrou mais perdas?</h1>
       <p>
-        O IAJA WA 4 não tinha debêntures da Americanas na carteira. Mas investia no Western, que tinha
-        quatro. O simulador não detectou o choque no IAJA. A cota caiu 2,15%.
-      </p>
-      <div id="explore" class="row">
-        <small>Carteiras de 31 dez 2022 · CVM + SILO</small
-        ><select aria-label="Caminho da exposição" id="route"></select>
-      </div>
-      <div id="graph">
-        <svg id="network" role="img" aria-label="Caminho da exposição"></svg>
-        <div id="compare" aria-live="polite">
-          <div><small>Exposição direta</small><b id="direct"></b></div>
-          <div><small>Direta + indireta</small><b style="color: #bdf3ac" id="total"></b></div>
-          <div><small>Cota · 11 a 19 jan</small><b id="actual"></b></div>
-        </div>
-      </div>
-      <p id="selection"></p>
-      <p id="signal"></p>
-      <details>
-        <summary>Ver posições deste caminho em reais</summary>
-        <p id="assets"></p>
-      </details>
-      <a href="#fundos">Explorar outro fundo ↓</a> · <button id="reset">Voltar ao IAJA</button>
-      <details>
-        <summary>Como conferimos o IAJA e o Western</summary>
-        <p>
-          O IAJA WA 4 (36.875.602/0001-30) tinha R$ 114.419.266,06 aplicados no Western de um patrimônio
-          de R$ 262.501.625,30. O Western (09.087.708/0001-04) declarou quatro posições em debêntures da
-          Americanas sobre um patrimônio de R$ 1.307.280.391,29.
-        </p>
-        <p>
-          As 159 linhas dos dois fundos fecham com o patrimônio declarado de cada um até o centavo,
-          subtraindo os valores a pagar. A carteira do Western foi entregue em 7 de janeiro e a do IAJA
-          em 9 de janeiro.
-        </p>
-      </details>
-      <button id="example">Comparar IAJA e Western</button>
-    </section>
-    <section>
-      <h2>Quem entrou na lista de risco?</h2>
-      <p>
-        O ranking usa as posições de 1.123 fundos, sem usar os retornos de janeiro como entrada. As
-        barras mostram quantos dos selecionados perderam mais de 1% da cota. O denominador exclui quem
-        ficou sem cotação na janela.
+        Na Americanas, sim. Na Light, os dois métodos encontraram a única queda acima de 1%. O grafo
+        identificou mais fundos entre os 100 menores retornos, mas 92 desses fundos tiveram retorno zero
+        ou positivo.
       </p>
       <nav>
         <label
-          >Janela
-          <select id="day">
-            <option value="10">2 a 10 jan · controle</option>
-            <option value="12">11 a 12 jan</option>
-            <option value="19" selected>11 a 19 jan</option>
-            <option value="31">11 a 31 jan</option>
-          </select></label
-        ><label
-          >Tamanho da lista
-          <select id="top">
-            <option>50</option>
-            <option selected>100</option>
-            <option>200</option>
+          >Entre os 100 selecionados, contar
+          <select id="measure">
+            <option value="6">Quedas acima de 1%</option>
+            <option value="15">Retornos negativos</option>
+            <option value="9">Entre os 100 menores retornos</option>
           </select></label
         >
       </nav>
-      <div id="bars"></div>
-      <p id="insight" aria-live="polite"></p>
-      <p id="corr"></p>
-      <small
-        >Estudo retrospectivo de um único evento. A janela de controle termina no corte dos dados e serve
-        só como diagnóstico.</small
-      >
-      <details>
-        <summary>Como fizemos a comparação</summary>
+      <div class="twins" aria-live="polite"></div>
+      <p id="takeaway"></p>
+      <details open>
+        <summary>Como interpretar o resultado</summary>
         <p>
-          O motor usa a mesma rede, parâmetros de 2023 e semente 42 em duas simulações de 12 passos. Em
-          uma delas, a Americanas deixa de pagar no passo 1. O índice bruto é o nível final de estresse.
-          O efeito do choque é a diferença entre os índices com e sem esse evento. Os passos não
-          equivalem a dias.
+          A lista do motor ordena pelo efeito do choque. A direta considera apenas debêntures próprias. O
+          grafo soma a exposição via cotas de outros fundos. Usamos o mesmo motor, semente 42, 12 passos
+          e nenhum ajuste aos retornos da Light.
         </p>
         <p>
-          As ligações representam valores de mercado divididos pelo patrimônio do fundo. O motor original
-          trata cotas como dívida e exige estresse acima de 35 para transmitir pressão. Na simulação,
-          esse filtro zerou o efeito em todos os fundos com exposição exclusivamente indireta. O ranking
-          pelo efeito do choque coincidiu com o da exposição direta nos primeiros 100.
+          Na Light, 263 fundos empataram em zero no motor para 33 vagas. Mantivemos a ordem de CNPJ da
+          Americanas. Entre os 100 menores retornos, outros desempates dariam de 13 a 46 acertos ao
+          motor, com média de 23,9 sob sorteio uniforme. Os 41 do grafo ficam dentro dessa faixa.
         </p>
         <p>
-          A alternativa soma debêntures próprias e uma camada de cotas. Cada participação é multiplicada
-          pelo peso da dívida no fundo investido. Esse cálculo ordena exposição. Ele não estima a perda
-          exata, nem uma probabilidade de insolvência.
-        </p>
-        <p>
-          Em 141 fundos, o valor bruto das cotas identificadas supera o patrimônio líquido. Excluindo
-          esses fundos, a lista dos 100 primeiros identifica 74 perdas com a rede e 65 com o efeito do
-          choque. No conjunto original de 1.119 fundos com cota em 11 e 19 de janeiro, houve 96 perdas
-          acima de 1%.
-        </p>
-        <p>
-          Renda variável, outras dívidas, derivativos e operações entre a carteira de dezembro e a crise
-          podem afetar a cota. Fundos que investem no mesmo veículo não são observações independentes. A
-          janela, os cortes e o método foram avaliados depois da crise.
+          As amostras têm tamanhos diferentes. Por sorteio simples esperaríamos cerca de 9 e 30
+          coincidências com os 100 menores retornos, respectivamente. Compare métodos dentro de cada
+          crise. Os fundos compartilham posições e as cotas refletem toda a carteira.
         </p>
       </details>
     </section>
-    <section id="fundos">
-      <h2>Do CNPJ ao resultado</h2>
-      <p>
-        Posições em 31/12/2022, com entrega ativa e fim de sigilo até 10/01/2023. Os valores de exposição
-        são percentuais do patrimônio. A última coluna mostra o retorno da cota desde 11 de janeiro.
-      </p>
-      <nav>
-        <input type="search" id="search" placeholder="Nome ou CNPJ" aria-label="Nome ou CNPJ" /><select
-          id="filter"
-          aria-label="Exposição"
+    <article id="study">
+      <section>
+        <div class="amer">
+          <span class="tag">Americanas · Janeiro de 2023</span>
+          <h1>O risco escondido nas cotas</h1>
+          <p>
+            O IAJA WA 4 não tinha debêntures da Americanas na carteira. Mas investia no Western, que
+            tinha quatro. O simulador não detectou o choque no IAJA. A cota caiu 2,15%.
+          </p>
+        </div>
+        <div class="lightOnly">
+          <span class="tag">Light · Abril de 2023</span>
+          <h1>Exposição sem perda na semana</h1>
+          <p>
+            O Quasar Advantage FIC tinha 1,37% de exposição indireta ao grupo Light. A cota caiu 0,07% no
+            primeiro pregão e terminou os seis pregões com alta de 0,34%. Só 8 dos 330 fundos perderam
+            dinheiro nesse intervalo.
+          </p>
+        </div>
+        <div id="explore" class="row">
+          <small id="asof">Carteiras de 31 dez 2022 · CVM + SILO</small
+          ><select aria-label="Caminho da exposição" id="route"></select>
+        </div>
+        <div id="graph">
+          <svg id="network" role="img" aria-label="Caminho da exposição"></svg>
+          <div id="compare" aria-live="polite">
+            <div><small>Exposição direta</small><b id="direct"></b></div>
+            <div><small>Direta + indireta</small><b style="color: #bdf3ac" id="total"></b></div>
+            <div><small id="range">Cota · 11 a 19 jan</small><b id="actual"></b></div>
+          </div>
+        </div>
+        <p id="selection"></p>
+        <p id="signal"></p>
+        <details>
+          <summary>Ver posições deste caminho em reais</summary>
+          <p id="assets"></p>
+        </details>
+        <a href="#fundos">Explorar outro fundo ↓</a> · <button id="reset">Voltar ao IAJA</button>
+        <details class="lightOnly">
+          <summary>Por que a participação passa de 100%?</summary>
+          <p>
+            O Quasar FIC declarou R$ 19.658.614,94 em cotas sobre patrimônio líquido de R$ 19.641.554,52.
+            Posições brutas podem superar o patrimônio líquido. Mantivemos os pesos declarados, como na
+            Americanas. O exemplo tem a maior exposição indireta da amostra.
+          </p>
+        </details>
+        <details class="amer">
+          <summary>Como conferimos o IAJA e o Western</summary>
+          <p>
+            O IAJA WA 4 (36.875.602/0001-30) tinha R$ 114.419.266,06 aplicados no Western de um
+            patrimônio de R$ 262.501.625,30. O Western (09.087.708/0001-04) declarou quatro posições em
+            debêntures da Americanas sobre um patrimônio de R$ 1.307.280.391,29.
+          </p>
+          <p>
+            As 159 linhas dos dois fundos fecham com o patrimônio declarado de cada um até o centavo,
+            subtraindo os valores a pagar. A carteira do Western foi entregue em 7 de janeiro e a do IAJA
+            em 9 de janeiro.
+          </p>
+        </details>
+        <button id="example">Comparar IAJA e Western</button>
+      </section>
+      <section>
+        <h2>Quem entrou na lista de risco?</h2>
+        <p>
+          O ranking usa as posições dos fundos, sem usar os retornos da janela como entrada. As barras
+          mostram quantos dos selecionados perderam mais de 1% da cota. O denominador exclui quem ficou
+          sem cotação na janela.
+        </p>
+        <nav>
+          <label
+            >Janela
+            <select id="day">
+              <option value="10">2 a 10 jan · controle</option>
+              <option value="12">11 a 12 jan</option>
+              <option value="19" selected>11 a 19 jan</option>
+              <option value="31">11 a 31 jan</option>
+            </select></label
+          ><label
+            >Tamanho da lista
+            <select id="top">
+              <option>50</option>
+              <option selected>100</option>
+              <option>200</option>
+            </select></label
+          >
+        </nav>
+        <div id="bars"></div>
+        <p id="insight" aria-live="polite"></p>
+        <p id="corr"></p>
+        <small
+          >Estudo retrospectivo. A janela de controle termina no corte dos dados e serve só como
+          diagnóstico.</small
         >
-          <option value="all">Todos os fundos</option>
-          <option value="ind">Só indireta</option>
-          <option value="dir">Com dívida direta</option>
-          <option value="case">IAJA e Western</option></select
-        ><select id="end" aria-label="Data final">
-          <option>12</option>
-          <option selected>19</option>
-          <option>31</option>
-        </select>
-      </nav>
-      <small id="number"></small>
-      <div class="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Fundo · CNPJ</th>
-              <th>Direta</th>
-              <th>Indireta</th>
-              <th>Total</th>
-              <th>Choque<br />pontos</th>
-              <th>Retorno</th>
-            </tr>
-          </thead>
-          <tbody id="body"></tbody>
-        </table>
-      </div>
-      <button id="more">Mostrar mais</button>
-    </section>
-    <section>
-      <span class="tag">Teste de consistência</span>
-      <h2>Por que o BTG passou de 85?</h2>
-      <p>
-        O exemplo original representa o BTG como um fundo com peso fictício de 0,38 na ligação com a
-        Americanas. Uma venda forçada simulada na ligação com a Kapitalo amplifica o choque. Não há
-        evidência aqui de que essa ligação corresponda a posições reais.
-      </p>
-      <svg
-        id="bank"
-        role="img"
-        aria-label="No passo 8, índice fictício de 97,9 com a ligação e 72,0 sem ela"
-        viewBox="0 0 540 200"
-      ></svg>
-      <p>
-        <span class="down">Com a ligação, 97,9.</span> <em>Sem ela, 72,0.</em> A diferença no passo 8
-        explica a classificação. Nenhuma das duas trajetórias mede a solvência do banco.
-      </p>
-      <p>
-        O Banco BTG Pactual S.A. individual tinha R$ 42,26 bilhões de patrimônio líquido em setembro de
-        2022 e registrou R$ 2,13 bilhões de lucro líquido no primeiro trimestre de 2023, segundo o
-        IF.data. Os fundos que levam a marca BTG têm patrimônios próprios. Para estimar o impacto sobre o
-        banco faltam exposição líquida, garantias, recuperações, provisões e capital regulatório.
-      </p>
-    </section>
+        <details>
+          <summary>Como fizemos a comparação</summary>
+          <p>
+            O motor usa a mesma rede, parâmetros de 2023 e semente 42 em duas simulações de 12 passos. Em
+            uma delas, o grupo emissor deixa de pagar no passo 1. O índice bruto é o nível final de
+            estresse. O efeito do choque é a diferença entre os índices com e sem esse evento. Os passos
+            não equivalem a dias.
+          </p>
+          <p>
+            As ligações representam valores de mercado divididos pelo patrimônio do fundo. O motor
+            original trata cotas como dívida e exige estresse acima de 35 para transmitir pressão.
+            <span class="amer"
+              >Na Americanas, esse filtro zerou o efeito em todos os fundos com exposição exclusivamente
+              indireta. O ranking pelo efeito do choque coincidiu com o da exposição direta nos primeiros
+              100.</span
+            ><span class="lightOnly"
+              >Na Light, o choque chegou a 3 dos 266 fundos com exposição exclusivamente indireta. Os 263
+              restantes empataram em zero. O desempate usa CNPJ crescente.</span
+            >
+          </p>
+          <p>
+            A alternativa soma debêntures próprias e uma camada de cotas. Cada participação é
+            multiplicada pelo peso da dívida no fundo investido. Esse cálculo ordena exposição. Ele não
+            estima a perda exata, nem uma probabilidade de insolvência.
+          </p>
+          <p class="amer">
+            Em 141 fundos, o valor bruto das cotas identificadas supera o patrimônio líquido. Excluindo
+            esses fundos, a lista dos 100 primeiros identifica 74 perdas com a rede e 65 com o efeito do
+            choque. No conjunto original de 1.119 fundos com cota em 11 e 19 de janeiro, houve 96 perdas
+            acima de 1%.
+          </p>
+          <p>
+            Renda variável, outras dívidas, derivativos e operações entre a carteira de dezembro e a
+            crise podem afetar a cota. Fundos que investem no mesmo veículo não são observações
+            independentes. A janela, os cortes e o método foram avaliados depois da crise.
+          </p>
+        </details>
+      </section>
+      <section id="fundos">
+        <h2>Do CNPJ ao resultado</h2>
+        <p id="dates">
+          Posições em 31/12/2022, com entrega ativa e fim de sigilo até 10/01/2023. Os valores de
+          exposição são percentuais do patrimônio. A última coluna mostra o retorno da cota desde 11 de
+          janeiro.
+        </p>
+        <nav>
+          <input type="search" id="search" placeholder="Nome ou CNPJ" aria-label="Nome ou CNPJ" /><select
+            id="filter"
+            aria-label="Exposição"
+          >
+            <option value="all">Todos os fundos</option>
+            <option value="ind">Só indireta</option>
+            <option value="dir">Com dívida direta</option>
+            <option value="case">IAJA e Western</option></select
+          ><select id="end" aria-label="Data final">
+            <option>12</option>
+            <option selected>19</option>
+            <option>31</option>
+          </select>
+        </nav>
+        <small id="number"></small>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Fundo · CNPJ</th>
+                <th>Direta</th>
+                <th>Indireta</th>
+                <th>Total</th>
+                <th>Choque<br />pontos</th>
+                <th>Retorno</th>
+              </tr>
+            </thead>
+            <tbody id="body"></tbody>
+          </table>
+        </div>
+        <button id="more">Mostrar mais</button>
+      </section>
+      <section class="amer">
+        <span class="tag">Teste de consistência</span>
+        <h2>Por que o BTG passou de 85?</h2>
+        <p>
+          O exemplo original representa o BTG como um fundo com peso fictício de 0,38 na ligação com a
+          Americanas. Uma venda forçada simulada na ligação com a Kapitalo amplifica o choque. Não há
+          evidência aqui de que essa ligação corresponda a posições reais.
+        </p>
+        <svg
+          id="bank"
+          role="img"
+          aria-label="No passo 8, índice fictício de 97,9 com a ligação e 72,0 sem ela"
+          viewBox="0 0 540 200"
+        ></svg>
+        <p>
+          <span class="down">Com a ligação, 97,9.</span> <em>Sem ela, 72,0.</em> A diferença no passo 8
+          explica a classificação. Nenhuma das duas trajetórias mede a solvência do banco.
+        </p>
+        <p>
+          O Banco BTG Pactual S.A. individual tinha R$ 42,26 bilhões de patrimônio líquido em setembro de
+          2022 e registrou R$ 2,13 bilhões de lucro líquido no primeiro trimestre de 2023, segundo o
+          IF.data. Os fundos que levam a marca BTG têm patrimônios próprios. Para estimar o impacto sobre
+          o banco faltam exposição líquida, garantias, recuperações, provisões e capital regulatório.
+        </p>
+      </section>
+    </article>
     <footer>
       <div class="row">
         <a href="/workbench">Abrir simulador completo · cenários ilustrativos ↗</a
@@ -456,13 +589,23 @@
       </div>
       <details>
         <summary>Fontes e limites da reconstrução</summary>
-        <p>
+        <p class="amer">
           O
           <a
             href="https://www.gov.br/cvm/pt-br/assuntos/noticias/2023/atualizacao-de-informacoes-relativas-a-fatos-no-ambito-da-companhia-aberta-americanas-s-a-1"
             >fato relevante de 11 de janeiro</a
           >
           define o evento. O teste é condicional ao choque. Não prevê o anúncio.
+        </p>
+        <p class="lightOnly" id="lightSource">
+          O
+          <a
+            href="https://api.mziq.com/mzfilemanager/v2/d/50b51302-4c48-4351-b296-bfcbe65fd70a/7d0a2d44-a646-c269-71cd-32a0417b45f0"
+            >fato relevante de 11 de abril</a
+          >
+          informa o pedido cautelar. Medimos a partir da cota de 10 de abril, antes da divulgação.
+          Agrupamos debêntures da Light SESA e Light Energia e conferimos 11 registros com o SILO. O
+          choque simulado é hipotético. A recuperação judicial veio depois.
         </p>
         <p>
           Usamos os blocos 2, 4, 6 e PL do <a href="https://dados.cvm.gov.br/dataset/fi-doc-cda">CDA</a>,
@@ -473,7 +616,7 @@
           de risco. A reconstrução cobre debêntures e uma camada de cotas, sem reproduzir a carteira
           completa nem os livros dos bancos.
         </p>
-        <p>
+        <p class="amer">
           O SILO identificou a emissora e permitiu conferir 25 registros do bloco 6, incluindo 10 CCBs
           excluídas da estimativa. A cobertura vem da CVM. Os dados do banco vêm do
           <a href="https://www3.bcb.gov.br/ifdata/">BCB IF.data</a> via Balanços.AI, CNPJ
@@ -484,14 +627,92 @@
     </footer>
   </main>
   <script>
-    const { graph, funds, metrics, bank } = __DATA__
+    const cases = __DATA__
+    const mode = new URLSearchParams(location.search).get("caso")
+    const light = mode === "light",
+      comparing = mode === "comparar"
+    const { graph, funds, metrics } = cases[light ? 1 : 0]
+    const bank = cases[0].bank
     const $ = (id) => document.getElementById(id)
     const fmt = (x, n = 2) =>
       x.toLocaleString("pt-BR", { minimumFractionDigits: n, maximumFractionDigits: n })
 
-    const initial = "36875602000130"
+    document.body.classList.toggle("light", light)
+    document
+      .querySelectorAll(".tabs a")
+      [comparing ? 2 : light ? 1 : 0].setAttribute("aria-current", "page")
+    $("comparison").hidden = !comparing
+    $("study").hidden = comparing
+    $("browse").hidden = comparing
+    document.title = (comparing ? "Comparar crises" : light ? "Light" : "Americanas") + " | WorldGraph"
+    if (comparing) $("lightSource").className = ""
+    function compare() {
+      const index = Number($("measure").value)
+      document.querySelector(".twins").innerHTML = cases
+        .map(({ metrics }, i) => {
+          const rows = metrics.filter((r) => r[1] === (i ? "18" : "19") && r[2] === 100).slice(1)
+          return (
+            "<article><small>" +
+            (i ? "10 a 18 abr · 330 cotas" : "11 a 19 jan · 1.119 cotas") +
+            "</small><h2>" +
+            (i ? "Light" : "Americanas") +
+            "</h2><div>" +
+            rows
+              .map(
+                (r, j) =>
+                  '<div class="metric"><span>' +
+                  ["Motor", "Direta", "Grafo"][j] +
+                  '</span><div class="bar"><i style="width:' +
+                  r[index] +
+                  '%"></i></div><strong>' +
+                  r[index] +
+                  "</strong></div>",
+              )
+              .join("") +
+            "</div><p>" +
+            rows[0][16] +
+            ' retornos negativos na amostra.</p><a href="?caso=' +
+            (i ? "light" : "americanas") +
+            '">Explorar grafo →</a></article>'
+          )
+        })
+        .join("")
+      $("takeaway").textContent = {
+        6: "O grafo encontrou 15 quedas adicionais na Americanas. Na Light, houve empate e apenas uma queda dessa magnitude na amostra.",
+        15: "Na Light, os dois métodos identificaram os mesmos 3 dos 8 fundos que caíram. Na Americanas, o motor encontrou duas quedas a mais.",
+        9: "O grafo acertou 13 nomes a mais na Americanas e 18 na Light. Um retorno baixo pode ser positivo. O desempate também influencia essa comparação.",
+      }[index]
+    }
+    $("measure").onchange = compare
+    compare()
+    const initial = light ? "32905318000108" : "36875602000130"
+    const partner = light ? "32905287000195" : "09087708000104"
     const short = (k) =>
-      k === initial ? "IAJA WA 4" : k === "09087708000104" ? "Western Asset Prev Credit" : graph[k][0]
+      k === initial
+        ? light
+          ? "Quasar Advantage FIC"
+          : "IAJA WA 4"
+        : k === partner
+          ? light
+            ? "Quasar Advantage FI"
+            : "Western Asset Prev Credit"
+          : graph[k][0]
+    if (light) {
+      $("browse").textContent = "330 fundos"
+      $("asof").textContent = "Carteiras de 31 mar 2023 · CVM + SILO"
+      $("range").textContent = "Cota · 10 a 18 abr"
+      $("reset").textContent = "Voltar ao Quasar"
+      $("example").textContent = "Comparar os dois fundos Quasar"
+      $("filter").lastElementChild.textContent = "Quasar FIC e FI"
+      $("dates").textContent =
+        "Posições em 31/03/2023, com entrega ativa e fim de sigilo até 10/04/2023. Exposição em percentual do patrimônio e retorno da cota desde 10 de abril."
+      $("day").replaceChildren(
+        ...["03 a 10 abr · controle", "10 a 11 abr", "10 a 18 abr", "10 a 28 abr"].map(
+          (v, i) => new Option(v, ["10", "11", "18", "28"][i], i === 2, i === 2),
+        ),
+      )
+      $("end").replaceChildren(...["11", "18", "28"].map((v) => new Option(v, v)))
+    }
     const pct = (x) => (x == null ? "Sem cota" : fmt(x) + "%")
     const brl = (x) => "R$ " + fmt(x)
     let selected, paths
@@ -602,10 +823,10 @@
       if (value != null) edge(1, [["Cotas", value]], pct(share) + " do PL em cotas")
       node(
         0,
-        "Americanas",
+        light ? "Light" : "Americanas",
         debt.length + " " + (debt.length === 1 ? "posição" : "posições") + " em debêntures",
         red,
-        "A",
+        light ? "L" : "A",
       )
       node(1, short(t), "Cota · " + pct(change), blue, "1")
       if (value != null) node(2, short(k), "Cota · " + pct(actual), green, "2")
@@ -700,7 +921,7 @@
           (f === "all" ||
             (f === "ind" && !r[2]) ||
             (f === "dir" && r[2]) ||
-            (f === "case" && ["36875602000130", "09087708000104"].includes(r[0]))),
+            (f === "case" && [initial, partner].includes(r[0]))),
       )
       $("number").textContent = items.length + " fundos · ordenados por exposição total"
       $("body").replaceChildren()
@@ -734,7 +955,7 @@
     $("example").onclick = () => {
       $("search").value = ""
       $("filter").value = "case"
-      $("end").value = "19"
+      $("end").value = light ? "18" : "19"
       list()
       $("fundos").scrollIntoView()
     }

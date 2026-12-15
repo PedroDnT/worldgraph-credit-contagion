@@ -57,3 +57,16 @@ Pedro approved publication on codex/silent-fund. WorldGraph maintainer owns rele
 Vercel root now selects the historical report. The illustrative workbench and The Silent Fund remain separate.
 The offline build checks the holdings behind each path. Chrome passed at 390 and 1440 px.
 Verify GitHub CI and the live root, simulator and return link after push. No changes to main or private storage.
+
+## Light replication protocol before return analysis
+Owner: WorldGraph maintainer. Test whether one-layer exposure beats shock delta and direct ranking.
+Freeze Americanas parameters, seed, 12 steps, weights, top 100, loss >1%, top 50/200 checks.
+Light group precautionary announcement April 11. March CDA delivered and unblocked through Apr 10.
+Use Apr 10 close to Apr 18 (six sessions), also one session and month end.
+Report overlap with worst 100 observed returns for both events, even if the graph underperforms.
+Keep Americanas primary, add comparison and Light explorer. No changes to engine, main or storage.
+
+Light completed locally. All 48 Americanas comparison rows retained their original values.
+Both methods found one severe loss and the same three negative returns among 100 Light selections.
+Lower-return overlap favors the graph but depends on ties. Chrome 390/1440 verified both cases and comparison.
+Release through codex/silent-fund only. Verify live routes and CI against the pushed commit.
