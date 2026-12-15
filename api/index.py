@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request, Response
 from fastapi.responses import JSONResponse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps/api"))
@@ -30,5 +30,15 @@ def health():
 
 
 app.state.silo = Silo(httpx.AsyncClient(timeout=12, follow_redirects=False, trust_env=False))
+
+
+@app.get("/api/silo/search/any")
+async def search(response: Response, q: str = Query(min_length=1, max_length=120)):
+    # Only pass search parameters to SILO. Rewrites can add routing parameters.
+    result = await app.state.silo.get("search/any", {"q": q, "limit": "10"})
+    response.status_code = result.status
+    return {"entities": silo.search_entities(result.rows), "meta": result.meta()}
+
+
 app.include_router(silo.router)
 app.include_router(gdd.router)
