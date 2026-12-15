@@ -108,13 +108,15 @@ export function Connector() {
             <input value={fidc} onChange={(e) => setFidc(e.target.value)} maxLength={14} />
           </label>
         </div>
-        <input
-          type="password"
-          aria-label="Optional SILO token"
-          placeholder="Optional SILO token"
-          ref={token}
-          autoComplete="off"
-        />
+        {import.meta.env.VITE_BROWSER_STORAGE !== "1" && (
+          <input
+            type="password"
+            aria-label="Optional SILO token"
+            placeholder="Optional SILO token"
+            ref={token}
+            autoComplete="off"
+          />
+        )}
         <button
           className="primary"
           disabled={sync.isPending || !date || !issuer || !/^\d{14}$/.test(fidc)}

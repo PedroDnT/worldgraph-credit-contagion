@@ -27,3 +27,11 @@ Codex owns the [five checkpoints](../tasks/todo.md) and verification on `codex/w
 [The updated CI runtime passed](https://github.com/PedroDnT/worldgraph-credit-contagion/actions/runs/49479745809). A comparison of two partial previews found period-specific anonymous ranks with different endpoints but repeated snapshot-local edge IDs. The viewer now distinguishes links present in only one snapshot from explicit pruning and warns about incomplete identity and coverage. The comparison regression uses separate dates and checks the phone layout.
 
 Use the [branch checks](https://github.com/PedroDnT/worldgraph-credit-contagion/actions?query=branch%3Acodex%2Fworldgraph-workbench) for the latest commit. See the [plan](../IMPLEMENTATION_PLAN.md) for contracts. No scheduled tasks, hosted writes or deployments are enabled.
+
+## Public web deployment
+
+The owner approved public access with browser-local records and anonymous calculations.
+Vercel tracks `codex/silent-fund` for production. The demo stays at the root and the
+workbench runs at `/workbench`. The public function excludes the private repository,
+capture, server credentials and PyG. Keep the local Docker stack separate. Verify the
+production commit, both pages, browser persistence and calculation API after pushing.

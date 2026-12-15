@@ -1,3 +1,4 @@
+import { browserRecords } from "./browser"
 import type { Action, Edge, Entity, Params, Year, Model, Frame } from "@worldgraph/engine"
 import { queryOptions } from "@tanstack/react-query"
 
@@ -92,6 +93,12 @@ export async function api<T>(
   path: string,
   opts: { body?: unknown; method?: string; token?: string; signal?: AbortSignal } = {},
 ): Promise<T> {
+  if (
+    import.meta.env.VITE_BROWSER_STORAGE === "1" &&
+    /^(snapshots|scenarios|benchmarks)([/?]|$)/.test(path)
+  ) {
+    return browserRecords(path, opts.method ?? (opts.body ? "POST" : "GET"), opts.body) as T
+  }
   const headers: Record<string, string> = {}
   if (opts.token) headers["X-Silo-Token"] = opts.token.trim()
   if (opts.body) headers["Content-Type"] = "application/json"
