@@ -10,10 +10,12 @@ Codex owns the [five checkpoints](../tasks/todo.md) and verification on `codex/w
 2. The dated anonymous SILO preview saved and reloaded. The December 2023 sample returned 27 nodes and 38 edges with partial coverage. Macro series requires a series code and date range. The guide's help query returned HTTP 400.
 3. SQLite and PostgreSQL 16 repository tests passed. Both Compose configurations ran locally. Hosted Supabase REST has mock transport coverage only. The optional CPU PyG export round-tripped a dated snapshot. Capture is manual and rejects offline graphs.
 4. Graph evaluation uses a multiscale exponential radial kernel on histogram W1, a labeled subtree kernel and 1,000 permutations. The illustrative 50-run frozen-reference demo gave a 4.09 drift ratio against a target below 3. Empirical interpretation requires independent reference and calibration panels.
-5. The TypeScript checks, production build, 24 API tests with PyG, browser workflows and automated accessibility checks passed locally. A synthetic 200-node drag measured 60 fps in headless Chromium. Hover and drag caused zero React commits in the instrumented interaction.
+5. The TypeScript checks, production build, 24 API tests with PyG and 16 browser workflows passed locally. The two Compose stacks each passed all 15 offline browser tests. The automated accessibility scan found no violations in 14 sampled views. A synthetic 200-node drag measured 60 fps in headless Chromium. Hover and drag caused zero React commits in the instrumented interaction.
 
 ## Review decisions and verification
 
 [The first public build passed](https://github.com/PedroDnT/worldgraph-credit-contagion/actions/runs/49475965535). Two independent UX reviewers then completed their assessments. The approved follow-up covers the five UX findings plus a minimalist palette and stronger contrast. The workbench guards unsaved runs, disables masked bailouts, fits mobile scenario actions, prioritizes graph labels and keeps completed benchmark settings visible. The save-and-switch test exercises failed storage, retry and replay.
+
+[CI passed on the redesigned workbench](https://github.com/PedroDnT/worldgraph-credit-contagion/actions/runs/49479206640), including the CPU PyG round trip. Its runner reported a deprecated action runtime. The workflow now pins the four setup actions to Node 24 releases and matches the container's uv version.
 
 Use the [branch checks](https://github.com/PedroDnT/worldgraph-credit-contagion/actions?query=branch%3Acodex%2Fworldgraph-workbench) for the latest commit. See the [plan](../IMPLEMENTATION_PLAN.md) for contracts. No scheduled tasks, hosted writes or deployments are enabled.

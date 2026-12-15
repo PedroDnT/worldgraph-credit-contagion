@@ -34,4 +34,4 @@
 - [x] Refresh color, contrast, visual hierarchy and narrow layouts. Verify real controls on desktop and phone.
 - [x] Avoid overlapping graph and exposure labels. Check keyboard controls, model outcomes and interaction speed.
 - [x] Export saved graphs as PyG HeteroData and test explicit SILO captures without a schedule.
-- [x] Exercise release checks locally and verify the first public build. Run the [branch workflow](https://github.com/PedroDnT/worldgraph-credit-contagion/actions?query=branch%3Acodex%2Fworldgraph-workbench) on every update.
+- [x] Verify the redesigned public branch with local tests and [GitHub CI](https://github.com/PedroDnT/worldgraph-credit-contagion/actions/runs/49479206640).
