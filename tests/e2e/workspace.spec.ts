@@ -83,6 +83,7 @@ test("snapshot comparison, reload and exact random replay", async ({ page }) => 
   await page.getByLabel("Compare Baseline " + tag).check()
   await page.getByLabel("Compare Step 1 " + tag).check()
   await expect(page.locator(".mini-graph")).toHaveCount(2)
+  await expect(page.getByText("Pruned", { exact: true })).toBeVisible()
   if ((await (await page.request.get("/api/health")).json()).pyg_export) {
     const file = page.waitForEvent("download")
     await page.getByRole("link", { name: "Download PyG for Step 1 " + tag }).click()
@@ -98,6 +99,52 @@ test("snapshot comparison, reload and exact random replay", async ({ page }) => 
   await expect(page.locator(".step b")).toHaveText("01")
   await button(page, "Step +1").click()
   await expect(page.locator(".kpi b")).toHaveText(values)
+})
+
+test("dated debtor ranks stay separate and comparisons fit on phones", async ({ page }) => {
+  const graph = universe(2023)
+  const debtor = graph.nodes.find((n) => n.type === "originator")!
+  const fund = graph.nodes.find((n) => n.type === "vehicle")!
+  const labels: string[] = []
+  for (const date of ["2023-03-31", "2023-12-31"]) {
+    const id = "rank:fixture:" + date + ":1"
+    const label = "Preview " + date + " " + Date.now()
+    labels.push(label)
+    const response = await page.request.post("/api/snapshots", {
+      data: {
+        label,
+        source: "silo_v2",
+        as_of_date: date,
+        backtest_year: 2023,
+        selic_rate: 13.75,
+        nodes_json: [fund, { ...debtor, id, name: "Anonymous debtor #1", origin: "fidc/sacados" }],
+        // The same local edge ID can refer to a different debtor in each period.
+        edges_json: [
+          { ...graph.edges[0], id: "live28", type: "owes_receivable", source: id, target: fund.id },
+        ],
+        silo_provenance: { partial: true },
+      },
+    })
+    expect(response.status()).toBe(201)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.reload()
+  await button(page, "Universe").click()
+  await button(page, "Saved snapshots").click()
+  for (const label of labels) await page.getByLabel("Compare " + label).check()
+  await expect(page.getByText("Link changes · 2")).toBeVisible()
+  await expect(page.locator(".comparison-note")).toContainText("Anonymous debtor ranks")
+  await expect(page.locator(".comparison-note")).toContainText("Partial coverage")
+  await expect(page.getByText("Stress change Δz · 1 common entity")).toBeVisible()
+  for (const width of [320, 390, 620, 660]) {
+    await page.setViewportSize({ width, height: 844 })
+    expect(
+      await page.locator(".dialog-content").evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThan(2)
+    expect(
+      await button(page, "Save current").evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThan(2)
+  }
 })
 
 test("schedule interventions, persist and export/import JSON", async ({ page }) => {

@@ -55,6 +55,8 @@ Native FastAPI reads exported settings, or an explicit uvicorn `--env-file`. See
 
 The active universe button preserves the current experiment. Choose **Save & switch** to preserve the current step and schedule before changing networks. If storage fails, the current run stays open. The **R$** view places the largest amounts that fit without covering entity names. Select a node for the full list of counterparties, or point to a link for its endpoints. The on-screen step track covers all 120 steps. Focus a chart and use the left and right arrows to read individual points.
 
+The snapshot comparison matches active links by their source, target and relation. Edge IDs are local to a snapshot. A link marked **Pruned** was explicitly disabled. A link that appears in only one graph can also reflect partial coverage or a different reporting period. Anonymous debtor ranks cannot establish individual borrower turnover.
+
 ### Capture and export
 
 To save an observation directly, call the local API. An empty JSON body uses today's date in São Paulo within the supported years. The following example explicitly accepts partial data.

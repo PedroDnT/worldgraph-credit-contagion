@@ -180,9 +180,10 @@ function MiniGraph({ snap, changed, color }: { snap: Snapshot; changed: Edge[]; 
   const highlights = new Set(changed.map((e) => e.id))
   return (
     <div className="mini-graph">
-      <h4>{snap.label}</h4>
+      <h3>{snap.label}</h3>
       <p>
-        {snap.as_of_date} · {snap.selic_rate}% · {snap.node_count} nodes
+        {snap.as_of_date} · {snap.selic_rate}% Selic · {snap.node_count} nodes
+        {snap.silo_provenance.partial && " · Partial"}
       </p>
       <svg viewBox="0 0 328 181" aria-label={snap.label + " network"} role="img">
         {snap.edges_json
@@ -228,6 +229,12 @@ function Compare({ a, b }: { a: Snapshot; b: Snapshot }) {
   if (!diff) return <p>{isError ? "Could not compare snapshots." : "Comparing graphs…"}</p>
   const names = new Map([...a.nodes_json, ...b.nodes_json].map((n) => [n.id, shortName(n)]))
   const deltas = Object.entries(diff.delta_z).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]))
+  const ranks = [...diff.added_nodes, ...diff.removed_nodes].some((id) => id.startsWith("rank:"))
+  const partial = a.silo_provenance.partial || b.silo_provenance.partial
+  const changes = [...diff.removed_edges, ...diff.added_edges, ...diff.ignited]
+  const pruned = b.edges_json.filter((edge) => edge.pruned)
+  const totals = (links: number, nodes: number) =>
+    links + (links === 1 ? " link" : " links") + " · " + nodes + (nodes === 1 ? " node" : " nodes")
   return (
     <div className="note stack">
       <div className="compare-grid">
@@ -235,22 +242,50 @@ function Compare({ a, b }: { a: Snapshot; b: Snapshot }) {
         <MiniGraph snap={b} changed={[...diff.added_edges, ...diff.ignited]} color="#8ad9bd" />
       </div>
       <p>
-        <b className="red">{diff.removed_edges.length} removed links</b> ·{" "}
-        <b className="mint">{diff.added_edges.length} added</b> · {diff.ignited.length} new fire sales ·{" "}
-        {diff.added_nodes.length} new nodes · {diff.removed_nodes.length} removed nodes
+        <b className="red">Only in first</b> ·{" "}
+        {totals(diff.removed_edges.length, diff.removed_nodes.length)}
+        <br />
+        <b className="mint">Only in second</b> ·{" "}
+        {totals(diff.added_edges.length, diff.added_nodes.length)}
+        <br />
+        New fire sales · {diff.ignited.length}
       </p>
-      <div>
-        {[...diff.removed_edges, ...diff.added_edges, ...diff.ignited].map((e, i) => (
-          <p key={i}>
-            <b className={diff.removed_edges.includes(e) ? "red" : "mint"}>
-              {diff.removed_edges.includes(e) ? "−" : diff.ignited.includes(e) ? "Fire sale" : "+"}
-            </b>{" "}
-            {relationNames[e.type]} · {names.get(e.source)} → {names.get(e.target)}
-          </p>
-        ))}
-      </div>
+      {(partial || ranks) && (
+        <p className="comparison-note">
+          {partial && "Partial coverage can explain missing links. "}
+          {ranks &&
+            "Anonymous debtor ranks are specific to each period. They cannot show whether a borrower joined or left."}
+        </p>
+      )}
+      {changes.length > 0 && (
+        <details open={changes.length <= 3}>
+          <summary>Link changes · {changes.length}</summary>
+          {changes.map((e, i) => {
+            const removed = diff.removed_edges.includes(e)
+            const cut =
+              removed &&
+              pruned.some((n) => n.source === e.source && n.target === e.target && n.type === e.type)
+            return (
+              <p key={i}>
+                <b className={removed ? "red" : "mint"}>
+                  {cut
+                    ? "Pruned"
+                    : removed
+                      ? "First only"
+                      : diff.ignited.includes(e)
+                        ? "Fire sale"
+                        : "Second only"}
+                </b>{" "}
+                {relationNames[e.type]} · {names.get(e.source)} → {names.get(e.target)}
+              </p>
+            )
+          })}
+        </details>
+      )}
       <details>
-        <summary>Stress change Δz · {deltas.length} common entities</summary>
+        <summary>
+          Stress change Δz · {deltas.length} common {deltas.length === 1 ? "entity" : "entities"}
+        </summary>
         {deltas.map(([id, delta]) => (
           <div key={id} className="delta row">
             <span>{names.get(id)}</span>
@@ -285,8 +320,8 @@ function Snapshots() {
   const [a, b] = pair.map((id) => items.find((s) => s.id === id))
   return (
     <div className="stack">
-      <div className="row">
-        <p>Select two snapshots to compare in selection order.</p>
+      <div className="snapshot-actions">
+        <p>Select two snapshots in the order you want to compare them.</p>
         <button onClick={() => open("save")}>
           <Save />
           Save current
@@ -314,7 +349,7 @@ function Snapshots() {
               }
             />
             <div>
-              <h4>{s.label}</h4>
+              <h3>{s.label}</h3>
               <p>
                 {s.as_of_date} · {s.selic_rate}% Selic · {s.node_count} nodes · {s.edge_count} edges
               </p>
