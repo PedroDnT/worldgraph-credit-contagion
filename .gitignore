@@ -1,0 +1,25 @@
+.env
+.env.*
+!.env.example
+*.local
+.DS_Store
+node_modules/
+dist/
+coverage/
+.cache/
+.venv*/
+__pycache__/
+*.egg-info/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.db*
+*.sqlite*
+.worldgraph/
+test-results/
+playwright-report/
+docs/Related Repos/
+docs/reference/
+antigravity_swarm_master_prompt_orchestration_guide.md
+.impeccable/
+*.pt

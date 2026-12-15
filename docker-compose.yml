@@ -1,0 +1,59 @@
+name: worldgraph
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      API_PROXY: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      args:
+        WITH_PYG: ${WORLDGRAPH_WITH_PYG:-false}
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: ${WORLDGRAPH_DATABASE_URL:-}
+      SUPABASE_URL: ${WORLDGRAPH_SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${WORLDGRAPH_SUPABASE_SERVICE_ROLE_KEY:-}
+      SILO_API_KEY: ${WORLDGRAPH_SILO_API_KEY:-}
+      SQLITE_PATH: /data/worldgraph.sqlite3
+      OPENBLAS_NUM_THREADS: 1
+    volumes:
+      - sqlite:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  postgres:
+    image: postgres:16
+    profiles: [postgres]
+    environment:
+      POSTGRES_PASSWORD: worldgraph_local
+      POSTGRES_DB: worldgraph_test
+      POSTGRES_USER: worldgraph
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./supabase/migrations:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U worldgraph -d worldgraph_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  sqlite:
+  postgres:

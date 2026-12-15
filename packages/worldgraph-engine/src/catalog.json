@@ -1,0 +1,1187 @@
+{
+  "nodes": [
+    {
+      "id": "amer3",
+      "name": "Americanas (AMER3)",
+      "type": "issuer",
+      "sector": "Retail",
+      "core": true,
+      "baseLev": 4.6,
+      "baseLiq": 0.85,
+      "baseCov": 15,
+      "baseZ": 0.24,
+      "exposureWeight": 1.6,
+      "amount": 640
+    },
+    {
+      "id": "ligt3",
+      "name": "Light S.A. (LIGT3)",
+      "type": "issuer",
+      "sector": "Energy & Utilities",
+      "core": true,
+      "baseLev": 4.1,
+      "baseLiq": 0.95,
+      "baseCov": 18,
+      "baseZ": 0.21,
+      "exposureWeight": 1.4,
+      "amount": 560
+    },
+    {
+      "id": "raiz4",
+      "name": "Raízen (RAIZ4)",
+      "type": "issuer",
+      "sector": "Energy & Bioenergy",
+      "core": true,
+      "baseLev": 2.5,
+      "baseLiq": 1.55,
+      "baseCov": 34,
+      "baseZ": 0.12,
+      "exposureWeight": 1.5,
+      "amount": 600
+    },
+    {
+      "id": "movi3",
+      "name": "Movida (MOVI3)",
+      "type": "issuer",
+      "sector": "Mobility & Logistics",
+      "core": true,
+      "baseLev": 3.8,
+      "baseLiq": 1.05,
+      "baseCov": 20,
+      "baseZ": 0.19,
+      "exposureWeight": 1.3,
+      "amount": 520
+    },
+    {
+      "id": "fidc_meli",
+      "name": "FIDC Mercado Crédito",
+      "type": "vehicle",
+      "sector": "Fintech & Consumer",
+      "core": true,
+      "baseLev": 2.4,
+      "baseLiq": 1.25,
+      "baseCov": 26,
+      "baseZ": 0.16,
+      "exposureWeight": 1.2,
+      "amount": 480
+    },
+    {
+      "id": "fidc_cred",
+      "name": "FIDC Creditas Auto",
+      "type": "vehicle",
+      "sector": "Fintech & Consumer",
+      "core": true,
+      "baseLev": 2.3,
+      "baseLiq": 1.3,
+      "baseCov": 28,
+      "baseZ": 0.15,
+      "exposureWeight": 1.1,
+      "amount": 440
+    },
+    {
+      "id": "cri_cyre",
+      "name": "CRI Cyrela",
+      "type": "vehicle",
+      "sector": "Real Estate",
+      "core": true,
+      "baseLev": 2.2,
+      "baseLiq": 1.35,
+      "baseCov": 30,
+      "baseZ": 0.14,
+      "exposureWeight": 1.1,
+      "amount": 440
+    },
+    {
+      "id": "fidc_sifra",
+      "name": "FIDC Multi Sifra",
+      "type": "vehicle",
+      "sector": "Multisector Supply",
+      "core": true,
+      "baseLev": 3.0,
+      "baseLiq": 1.0,
+      "baseCov": 19,
+      "baseZ": 0.2,
+      "exposureWeight": 1.2,
+      "amount": 480
+    },
+    {
+      "id": "sparta",
+      "name": "Sparta Debêntures",
+      "type": "fund",
+      "sector": "Credit Funds",
+      "core": true,
+      "baseLev": 1.7,
+      "baseLiq": 1.1,
+      "baseCov": 19,
+      "baseZ": 0.18,
+      "exposureWeight": 1.6,
+      "amount": 640
+    },
+    {
+      "id": "kapitalo",
+      "name": "Kapitalo K10 CP",
+      "type": "fund",
+      "sector": "Credit Funds",
+      "core": true,
+      "baseLev": 1.6,
+      "baseLiq": 1.25,
+      "baseCov": 23,
+      "baseZ": 0.15,
+      "exposureWeight": 1.5,
+      "amount": 600
+    },
+    {
+      "id": "arx_elb",
+      "name": "ARX Elbrus",
+      "type": "fund",
+      "sector": "Credit Funds",
+      "core": true,
+      "baseLev": 1.8,
+      "baseLiq": 1.15,
+      "baseCov": 20,
+      "baseZ": 0.16,
+      "exposureWeight": 1.4,
+      "amount": 560
+    },
+    {
+      "id": "btg_corp",
+      "name": "BTG Pactual",
+      "type": "fund",
+      "sector": "Banks & Dealers",
+      "core": true,
+      "baseLev": 2.1,
+      "baseLiq": 1.6,
+      "baseCov": 29,
+      "baseZ": 0.13,
+      "exposureWeight": 2.0,
+      "amount": 800
+    },
+    {
+      "id": "bhia3",
+      "name": "Casas Bahia (BHIA3)",
+      "type": "originator",
+      "sector": "Retail",
+      "core": true,
+      "baseLev": 3.9,
+      "baseLiq": 0.85,
+      "baseCov": 14,
+      "baseZ": 0.23,
+      "exposureWeight": 1.0,
+      "amount": 400
+    },
+    {
+      "id": "goll4",
+      "name": "Gol Linhas Aéreas",
+      "type": "originator",
+      "sector": "Aviation",
+      "core": true,
+      "baseLev": 4.3,
+      "baseLiq": 0.8,
+      "baseCov": 13,
+      "baseZ": 0.24,
+      "exposureWeight": 0.9,
+      "amount": 360
+    },
+    {
+      "id": "unigel",
+      "name": "Unigel",
+      "type": "originator",
+      "sector": "Chemicals & Industry",
+      "core": true,
+      "baseLev": 4.4,
+      "baseLiq": 0.8,
+      "baseCov": 12,
+      "baseZ": 0.25,
+      "exposureWeight": 1.0,
+      "amount": 400
+    },
+    {
+      "id": "agxy3",
+      "name": "AgroGalaxy (AGXY3)",
+      "type": "originator",
+      "sector": "Agribusiness",
+      "core": true,
+      "baseLev": 3.8,
+      "baseLiq": 0.9,
+      "baseCov": 16,
+      "baseZ": 0.22,
+      "exposureWeight": 0.9,
+      "amount": 360
+    },
+    {
+      "id": "oibr3",
+      "name": "Oi S.A. (OIBR3)",
+      "type": "issuer",
+      "sector": "Telecom & Infra",
+      "core": false,
+      "baseLev": 5.2,
+      "baseLiq": 0.65,
+      "baseCov": 10,
+      "baseZ": 0.48,
+      "exposureWeight": 1.2,
+      "amount": 480
+    },
+    {
+      "id": "azul4",
+      "name": "Azul Linhas (AZUL4)",
+      "type": "issuer",
+      "sector": "Aviation",
+      "core": false,
+      "baseLev": 4.2,
+      "baseLiq": 0.88,
+      "baseCov": 15,
+      "baseZ": 0.28,
+      "exposureWeight": 1.3,
+      "amount": 520
+    },
+    {
+      "id": "csna3",
+      "name": "CSN (CSNA3)",
+      "type": "issuer",
+      "sector": "Metals & Mining",
+      "core": false,
+      "baseLev": 3.3,
+      "baseLiq": 1.15,
+      "baseCov": 22,
+      "baseZ": 0.19,
+      "exposureWeight": 1.5,
+      "amount": 600
+    },
+    {
+      "id": "brkm5",
+      "name": "Braskem (BRKM5)",
+      "type": "issuer",
+      "sector": "Chemicals & Industry",
+      "core": false,
+      "baseLev": 3.7,
+      "baseLiq": 1.1,
+      "baseCov": 19,
+      "baseZ": 0.23,
+      "exposureWeight": 1.5,
+      "amount": 600
+    },
+    {
+      "id": "mglu3",
+      "name": "Magalu (MGLU3)",
+      "type": "issuer",
+      "sector": "Retail",
+      "core": false,
+      "baseLev": 2.9,
+      "baseLiq": 1.2,
+      "baseCov": 24,
+      "baseZ": 0.18,
+      "exposureWeight": 1.3,
+      "amount": 520
+    },
+    {
+      "id": "hapv3",
+      "name": "Hapvida (HAPV3)",
+      "type": "issuer",
+      "sector": "Healthcare",
+      "core": false,
+      "baseLev": 3.1,
+      "baseLiq": 1.12,
+      "baseCov": 22,
+      "baseZ": 0.2,
+      "exposureWeight": 1.4,
+      "amount": 560
+    },
+    {
+      "id": "simh3",
+      "name": "Simpar (SIMH3)",
+      "type": "issuer",
+      "sector": "Mobility & Logistics",
+      "core": false,
+      "baseLev": 3.9,
+      "baseLiq": 1.02,
+      "baseCov": 19,
+      "baseZ": 0.21,
+      "exposureWeight": 1.4,
+      "amount": 560
+    },
+    {
+      "id": "rumo3",
+      "name": "Rumo Logística (RAIL3)",
+      "type": "issuer",
+      "sector": "Mobility & Logistics",
+      "core": false,
+      "baseLev": 2.3,
+      "baseLiq": 1.45,
+      "baseCov": 32,
+      "baseZ": 0.12,
+      "exposureWeight": 1.5,
+      "amount": 600
+    },
+    {
+      "id": "eqtl3",
+      "name": "Equatorial (EQTL3)",
+      "type": "issuer",
+      "sector": "Energy & Utilities",
+      "core": false,
+      "baseLev": 2.6,
+      "baseLiq": 1.4,
+      "baseCov": 30,
+      "baseZ": 0.13,
+      "exposureWeight": 1.6,
+      "amount": 640
+    },
+    {
+      "id": "aesb3",
+      "name": "Auren / AES (AURE3)",
+      "type": "issuer",
+      "sector": "Energy & Utilities",
+      "core": false,
+      "baseLev": 3.0,
+      "baseLiq": 1.25,
+      "baseCov": 26,
+      "baseZ": 0.15,
+      "exposureWeight": 1.3,
+      "amount": 520
+    },
+    {
+      "id": "slce3",
+      "name": "SLC Agrícola (SLCE3)",
+      "type": "issuer",
+      "sector": "Agribusiness",
+      "core": false,
+      "baseLev": 2.1,
+      "baseLiq": 1.5,
+      "baseCov": 34,
+      "baseZ": 0.13,
+      "exposureWeight": 1.3,
+      "amount": 520
+    },
+    {
+      "id": "jalles",
+      "name": "Jalles Machado (JALL3)",
+      "type": "issuer",
+      "sector": "Energy & Bioenergy",
+      "core": false,
+      "baseLev": 2.4,
+      "baseLiq": 1.35,
+      "baseCov": 29,
+      "baseZ": 0.15,
+      "exposureWeight": 1.1,
+      "amount": 440
+    },
+    {
+      "id": "fidc_stone",
+      "name": "FIDC Stone Pagamentos",
+      "type": "vehicle",
+      "sector": "Fintech & Consumer",
+      "core": false,
+      "baseLev": 2.1,
+      "baseLiq": 1.4,
+      "baseCov": 30,
+      "baseZ": 0.14,
+      "exposureWeight": 1.3,
+      "amount": 520
+    },
+    {
+      "id": "fidc_nubank",
+      "name": "FIDC Nu Consignado",
+      "type": "vehicle",
+      "sector": "Fintech & Consumer",
+      "core": false,
+      "baseLev": 2.0,
+      "baseLiq": 1.45,
+      "baseCov": 32,
+      "baseZ": 0.12,
+      "exposureWeight": 1.4,
+      "amount": 560
+    },
+    {
+      "id": "cra_raizen",
+      "name": "CRA Raízen Agro",
+      "type": "vehicle",
+      "sector": "Agribusiness",
+      "core": false,
+      "baseLev": 2.2,
+      "baseLiq": 1.38,
+      "baseCov": 31,
+      "baseZ": 0.14,
+      "exposureWeight": 1.2,
+      "amount": 480
+    },
+    {
+      "id": "cri_mrv",
+      "name": "CRI MRV Engenharia",
+      "type": "vehicle",
+      "sector": "Real Estate",
+      "core": false,
+      "baseLev": 2.9,
+      "baseLiq": 1.05,
+      "baseCov": 20,
+      "baseZ": 0.21,
+      "exposureWeight": 1.1,
+      "amount": 440
+    },
+    {
+      "id": "fidc_agro",
+      "name": "Fiagro Valora CRA",
+      "type": "vehicle",
+      "sector": "Agribusiness",
+      "core": false,
+      "baseLev": 2.8,
+      "baseLiq": 0.98,
+      "baseCov": 18,
+      "baseZ": 0.24,
+      "exposureWeight": 1.1,
+      "amount": 440
+    },
+    {
+      "id": "kinea_cp",
+      "name": "Kinea Crédito Agro/CP",
+      "type": "fund",
+      "sector": "Credit Funds",
+      "core": false,
+      "baseLev": 1.5,
+      "baseLiq": 1.35,
+      "baseCov": 26,
+      "baseZ": 0.14,
+      "exposureWeight": 1.7,
+      "amount": 680
+    },
+    {
+      "id": "legacy_cp",
+      "name": "Legacy Capital CP",
+      "type": "fund",
+      "sector": "Credit Funds",
+      "core": false,
+      "baseLev": 1.7,
+      "baseLiq": 1.2,
+      "baseCov": 22,
+      "baseZ": 0.16,
+      "exposureWeight": 1.4,
+      "amount": 560
+    },
+    {
+      "id": "jgp_cp",
+      "name": "JGP Corporate CP",
+      "type": "fund",
+      "sector": "Credit Funds",
+      "core": false,
+      "baseLev": 1.6,
+      "baseLiq": 1.22,
+      "baseCov": 23,
+      "baseZ": 0.16,
+      "exposureWeight": 1.5,
+      "amount": 600
+    },
+    {
+      "id": "itau_bba",
+      "name": "Itaú BBA",
+      "type": "fund",
+      "sector": "Banks & Dealers",
+      "core": false,
+      "baseLev": 2.0,
+      "baseLiq": 1.65,
+      "baseCov": 31,
+      "baseZ": 0.11,
+      "exposureWeight": 2.1,
+      "amount": 840
+    },
+    {
+      "id": "bradesco_bbi",
+      "name": "Bradesco BBI",
+      "type": "fund",
+      "sector": "Banks & Dealers",
+      "core": false,
+      "baseLev": 2.2,
+      "baseLiq": 1.5,
+      "baseCov": 27,
+      "baseZ": 0.15,
+      "exposureWeight": 1.9,
+      "amount": 760
+    },
+    {
+      "id": "lavoro",
+      "name": "Lavoro Agro (LVRO)",
+      "type": "originator",
+      "sector": "Agribusiness",
+      "core": false,
+      "baseLev": 3.7,
+      "baseLiq": 0.88,
+      "baseCov": 15,
+      "baseZ": 0.25,
+      "exposureWeight": 1.0,
+      "amount": 400
+    },
+    {
+      "id": "vc_agro",
+      "name": "Boa Safra (SOJA3)",
+      "type": "originator",
+      "sector": "Agribusiness",
+      "core": false,
+      "baseLev": 2.4,
+      "baseLiq": 1.25,
+      "baseCov": 25,
+      "baseZ": 0.16,
+      "exposureWeight": 0.9,
+      "amount": 360
+    },
+    {
+      "id": "cvc_b3",
+      "name": "CVC Brasil (CVCB3)",
+      "type": "originator",
+      "sector": "Fintech & Consumer",
+      "core": false,
+      "baseLev": 3.8,
+      "baseLiq": 0.86,
+      "baseCov": 14,
+      "baseZ": 0.24,
+      "exposureWeight": 0.9,
+      "amount": 360
+    },
+    {
+      "id": "marisa",
+      "name": "Lojas Marisa (AMAR3)",
+      "type": "originator",
+      "sector": "Retail",
+      "core": false,
+      "baseLev": 4.1,
+      "baseLiq": 0.78,
+      "baseCov": 12,
+      "baseZ": 0.3,
+      "exposureWeight": 0.8,
+      "amount": 320
+    },
+    {
+      "id": "sequoia",
+      "name": "Sequoia Log (SEQL3)",
+      "type": "originator",
+      "sector": "Mobility & Logistics",
+      "core": false,
+      "baseLev": 4.3,
+      "baseLiq": 0.76,
+      "baseCov": 11,
+      "baseZ": 0.32,
+      "exposureWeight": 0.8,
+      "amount": 320
+    },
+    {
+      "id": "mrv_orig",
+      "name": "MRV&Co (MRVE3)",
+      "type": "originator",
+      "sector": "Real Estate",
+      "core": false,
+      "baseLev": 3.2,
+      "baseLiq": 1.02,
+      "baseCov": 19,
+      "baseZ": 0.2,
+      "exposureWeight": 1.1,
+      "amount": 440
+    }
+  ],
+  "edges": [
+    {
+      "source": "bhia3",
+      "target": "fidc_meli",
+      "type": "owes_receivable",
+      "weight": 0.42,
+      "id": "r1",
+      "amount": 357
+    },
+    {
+      "source": "bhia3",
+      "target": "fidc_sifra",
+      "type": "owes_receivable",
+      "weight": 0.45,
+      "id": "r2",
+      "amount": 382
+    },
+    {
+      "source": "unigel",
+      "target": "fidc_sifra",
+      "type": "owes_receivable",
+      "weight": 0.46,
+      "id": "r3",
+      "amount": 391
+    },
+    {
+      "source": "goll4",
+      "target": "fidc_cred",
+      "type": "owes_receivable",
+      "weight": 0.36,
+      "id": "r4",
+      "amount": 306
+    },
+    {
+      "source": "agxy3",
+      "target": "raiz4",
+      "type": "owes_receivable",
+      "weight": 0.34,
+      "id": "r5",
+      "amount": 289
+    },
+    {
+      "source": "amer3",
+      "target": "fidc_sifra",
+      "type": "owes_receivable",
+      "weight": 0.44,
+      "id": "r6",
+      "amount": 374
+    },
+    {
+      "source": "amer3",
+      "target": "sparta",
+      "type": "holds_debt",
+      "weight": 0.48,
+      "id": "r7",
+      "amount": 408
+    },
+    {
+      "source": "amer3",
+      "target": "btg_corp",
+      "type": "holds_debt",
+      "weight": 0.38,
+      "id": "r8",
+      "amount": 323
+    },
+    {
+      "source": "ligt3",
+      "target": "sparta",
+      "type": "holds_debt",
+      "weight": 0.42,
+      "id": "r9",
+      "amount": 357
+    },
+    {
+      "source": "ligt3",
+      "target": "arx_elb",
+      "type": "holds_debt",
+      "weight": 0.4,
+      "id": "r10",
+      "amount": 340
+    },
+    {
+      "source": "movi3",
+      "target": "kapitalo",
+      "type": "holds_debt",
+      "weight": 0.41,
+      "id": "r11",
+      "amount": 348
+    },
+    {
+      "source": "movi3",
+      "target": "arx_elb",
+      "type": "holds_debt",
+      "weight": 0.37,
+      "id": "r12",
+      "amount": 314
+    },
+    {
+      "source": "raiz4",
+      "target": "kapitalo",
+      "type": "holds_debt",
+      "weight": 0.35,
+      "id": "r13",
+      "amount": 298
+    },
+    {
+      "source": "raiz4",
+      "target": "btg_corp",
+      "type": "holds_debt",
+      "weight": 0.34,
+      "id": "r14",
+      "amount": 289
+    },
+    {
+      "source": "fidc_sifra",
+      "target": "sparta",
+      "type": "holds_debt",
+      "weight": 0.44,
+      "id": "r15",
+      "amount": 374
+    },
+    {
+      "source": "fidc_meli",
+      "target": "arx_elb",
+      "type": "holds_debt",
+      "weight": 0.36,
+      "id": "r16",
+      "amount": 306
+    },
+    {
+      "source": "fidc_cred",
+      "target": "btg_corp",
+      "type": "holds_debt",
+      "weight": 0.32,
+      "id": "r17",
+      "amount": 272
+    },
+    {
+      "source": "cri_cyre",
+      "target": "kapitalo",
+      "type": "holds_debt",
+      "weight": 0.38,
+      "id": "r18",
+      "amount": 323
+    },
+    {
+      "source": "agxy3",
+      "target": "btg_corp",
+      "type": "holds_debt",
+      "weight": 0.36,
+      "id": "r19",
+      "amount": 306
+    },
+    {
+      "source": "btg_corp",
+      "target": "amer3",
+      "type": "provides_liquidity",
+      "weight": 0.36,
+      "id": "r20",
+      "amount": 306
+    },
+    {
+      "source": "btg_corp",
+      "target": "raiz4",
+      "type": "provides_liquidity",
+      "weight": 0.3,
+      "id": "r21",
+      "amount": 255
+    },
+    {
+      "source": "btg_corp",
+      "target": "movi3",
+      "type": "provides_liquidity",
+      "weight": 0.32,
+      "id": "r22",
+      "amount": 272
+    },
+    {
+      "source": "arx_elb",
+      "target": "cri_cyre",
+      "type": "provides_liquidity",
+      "weight": 0.28,
+      "id": "r23",
+      "amount": 238
+    },
+    {
+      "source": "kapitalo",
+      "target": "fidc_meli",
+      "type": "provides_liquidity",
+      "weight": 0.3,
+      "id": "r24",
+      "amount": 255
+    },
+    {
+      "source": "btg_corp",
+      "target": "sparta",
+      "type": "provides_liquidity",
+      "weight": 0.34,
+      "id": "r25",
+      "amount": 289
+    },
+    {
+      "source": "sparta",
+      "target": "kapitalo",
+      "type": "co_holds_illiquid",
+      "weight": 0.31,
+      "id": "r26",
+      "amount": 264
+    },
+    {
+      "source": "sparta",
+      "target": "arx_elb",
+      "type": "co_holds_illiquid",
+      "weight": 0.33,
+      "id": "r27",
+      "amount": 280
+    },
+    {
+      "source": "kapitalo",
+      "target": "btg_corp",
+      "type": "co_holds_illiquid",
+      "weight": 0.27,
+      "id": "r28",
+      "amount": 230
+    },
+    {
+      "source": "lavoro",
+      "target": "fidc_agro",
+      "type": "owes_receivable",
+      "weight": 0.44,
+      "id": "r29",
+      "amount": 374
+    },
+    {
+      "source": "agxy3",
+      "target": "fidc_agro",
+      "type": "owes_receivable",
+      "weight": 0.46,
+      "id": "r30",
+      "amount": 391
+    },
+    {
+      "source": "vc_agro",
+      "target": "cra_raizen",
+      "type": "owes_receivable",
+      "weight": 0.36,
+      "id": "r31",
+      "amount": 306
+    },
+    {
+      "source": "slce3",
+      "target": "cra_raizen",
+      "type": "owes_receivable",
+      "weight": 0.34,
+      "id": "r32",
+      "amount": 289
+    },
+    {
+      "source": "mrv_orig",
+      "target": "cri_mrv",
+      "type": "owes_receivable",
+      "weight": 0.45,
+      "id": "r33",
+      "amount": 382
+    },
+    {
+      "source": "marisa",
+      "target": "fidc_sifra",
+      "type": "owes_receivable",
+      "weight": 0.43,
+      "id": "r34",
+      "amount": 366
+    },
+    {
+      "source": "sequoia",
+      "target": "fidc_meli",
+      "type": "owes_receivable",
+      "weight": 0.41,
+      "id": "r35",
+      "amount": 348
+    },
+    {
+      "source": "cvc_b3",
+      "target": "fidc_stone",
+      "type": "owes_receivable",
+      "weight": 0.39,
+      "id": "r36",
+      "amount": 332
+    },
+    {
+      "source": "mglu3",
+      "target": "fidc_stone",
+      "type": "owes_receivable",
+      "weight": 0.35,
+      "id": "r37",
+      "amount": 298
+    },
+    {
+      "source": "fidc_agro",
+      "target": "kinea_cp",
+      "type": "holds_debt",
+      "weight": 0.45,
+      "id": "r38",
+      "amount": 382
+    },
+    {
+      "source": "cra_raizen",
+      "target": "kinea_cp",
+      "type": "holds_debt",
+      "weight": 0.38,
+      "id": "r39",
+      "amount": 323
+    },
+    {
+      "source": "cri_mrv",
+      "target": "jgp_cp",
+      "type": "holds_debt",
+      "weight": 0.4,
+      "id": "r40",
+      "amount": 340
+    },
+    {
+      "source": "fidc_stone",
+      "target": "legacy_cp",
+      "type": "holds_debt",
+      "weight": 0.37,
+      "id": "r41",
+      "amount": 314
+    },
+    {
+      "source": "fidc_nubank",
+      "target": "itau_bba",
+      "type": "holds_debt",
+      "weight": 0.35,
+      "id": "r42",
+      "amount": 298
+    },
+    {
+      "source": "oibr3",
+      "target": "sparta",
+      "type": "holds_debt",
+      "weight": 0.41,
+      "id": "r43",
+      "amount": 348
+    },
+    {
+      "source": "oibr3",
+      "target": "bradesco_bbi",
+      "type": "holds_debt",
+      "weight": 0.39,
+      "id": "r44",
+      "amount": 332
+    },
+    {
+      "source": "azul4",
+      "target": "legacy_cp",
+      "type": "holds_debt",
+      "weight": 0.42,
+      "id": "r45",
+      "amount": 357
+    },
+    {
+      "source": "azul4",
+      "target": "itau_bba",
+      "type": "holds_debt",
+      "weight": 0.36,
+      "id": "r46",
+      "amount": 306
+    },
+    {
+      "source": "csna3",
+      "target": "bradesco_bbi",
+      "type": "holds_debt",
+      "weight": 0.4,
+      "id": "r47",
+      "amount": 340
+    },
+    {
+      "source": "brkm5",
+      "target": "itau_bba",
+      "type": "holds_debt",
+      "weight": 0.38,
+      "id": "r48",
+      "amount": 323
+    },
+    {
+      "source": "brkm5",
+      "target": "jgp_cp",
+      "type": "holds_debt",
+      "weight": 0.37,
+      "id": "r49",
+      "amount": 314
+    },
+    {
+      "source": "mglu3",
+      "target": "itau_bba",
+      "type": "holds_debt",
+      "weight": 0.35,
+      "id": "r50",
+      "amount": 298
+    },
+    {
+      "source": "hapv3",
+      "target": "jgp_cp",
+      "type": "holds_debt",
+      "weight": 0.39,
+      "id": "r51",
+      "amount": 332
+    },
+    {
+      "source": "simh3",
+      "target": "bradesco_bbi",
+      "type": "holds_debt",
+      "weight": 0.41,
+      "id": "r52",
+      "amount": 348
+    },
+    {
+      "source": "rumo3",
+      "target": "kinea_cp",
+      "type": "holds_debt",
+      "weight": 0.34,
+      "id": "r53",
+      "amount": 289
+    },
+    {
+      "source": "eqtl3",
+      "target": "kinea_cp",
+      "type": "holds_debt",
+      "weight": 0.33,
+      "id": "r54",
+      "amount": 280
+    },
+    {
+      "source": "aesb3",
+      "target": "arx_elb",
+      "type": "holds_debt",
+      "weight": 0.35,
+      "id": "r55",
+      "amount": 298
+    },
+    {
+      "source": "jalles",
+      "target": "kinea_cp",
+      "type": "holds_debt",
+      "weight": 0.36,
+      "id": "r56",
+      "amount": 306
+    },
+    {
+      "source": "itau_bba",
+      "target": "mglu3",
+      "type": "provides_liquidity",
+      "weight": 0.34,
+      "id": "r57",
+      "amount": 289
+    },
+    {
+      "source": "itau_bba",
+      "target": "brkm5",
+      "type": "provides_liquidity",
+      "weight": 0.31,
+      "id": "r58",
+      "amount": 264
+    },
+    {
+      "source": "bradesco_bbi",
+      "target": "csna3",
+      "type": "provides_liquidity",
+      "weight": 0.33,
+      "id": "r59",
+      "amount": 280
+    },
+    {
+      "source": "bradesco_bbi",
+      "target": "simh3",
+      "type": "provides_liquidity",
+      "weight": 0.3,
+      "id": "r60",
+      "amount": 255
+    },
+    {
+      "source": "kinea_cp",
+      "target": "fidc_agro",
+      "type": "provides_liquidity",
+      "weight": 0.29,
+      "id": "r61",
+      "amount": 246
+    },
+    {
+      "source": "kinea_cp",
+      "target": "sparta",
+      "type": "co_holds_illiquid",
+      "weight": 0.3,
+      "id": "r62",
+      "amount": 255
+    },
+    {
+      "source": "jgp_cp",
+      "target": "legacy_cp",
+      "type": "co_holds_illiquid",
+      "weight": 0.32,
+      "id": "r63",
+      "amount": 272
+    },
+    {
+      "source": "legacy_cp",
+      "target": "kapitalo",
+      "type": "co_holds_illiquid",
+      "weight": 0.29,
+      "id": "r64",
+      "amount": 246
+    }
+  ],
+  "years": {
+    "2022": {
+      "tag": "2022 TIGHTENING",
+      "selic": 13.75,
+      "levMult": 1.0,
+      "liqMult": 1.05,
+      "realizedDefaults": [],
+      "actualDrawdown": 3.2,
+      "seedShocks": []
+    },
+    "2023": {
+      "tag": "2023 CRISIS",
+      "selic": 13.75,
+      "levMult": 1.15,
+      "liqMult": 0.9,
+      "realizedDefaults": [
+        "amer3",
+        "ligt3",
+        "unigel",
+        "oibr3",
+        "marisa"
+      ],
+      "actualDrawdown": 18.4,
+      "seedShocks": [
+        {
+          "id": "amer3",
+          "z": 0.94
+        },
+        {
+          "id": "ligt3",
+          "z": 0.68
+        }
+      ]
+    },
+    "2024": {
+      "tag": "2024 AGRO/RETAIL",
+      "selic": 11.25,
+      "levMult": 1.12,
+      "liqMult": 0.92,
+      "realizedDefaults": [
+        "agxy3",
+        "bhia3",
+        "sequoia",
+        "fidc_agro"
+      ],
+      "actualDrawdown": 12.6,
+      "seedShocks": [
+        {
+          "id": "agxy3",
+          "z": 0.92
+        },
+        {
+          "id": "bhia3",
+          "z": 0.74
+        }
+      ]
+    },
+    "2025": {
+      "tag": "2025 HIGH SELIC",
+      "selic": 14.25,
+      "levMult": 1.25,
+      "liqMult": 0.86,
+      "realizedDefaults": [
+        "goll4",
+        "azul4",
+        "movi3"
+      ],
+      "actualDrawdown": 15.1,
+      "seedShocks": [
+        {
+          "id": "goll4",
+          "z": 0.9
+        },
+        {
+          "id": "movi3",
+          "z": 0.66
+        }
+      ]
+    },
+    "2026": {
+      "tag": "2026 SELECTIVE",
+      "selic": 12.75,
+      "levMult": 1.05,
+      "liqMult": 0.98,
+      "realizedDefaults": [
+        "unigel",
+        "lavoro"
+      ],
+      "actualDrawdown": 7.8,
+      "seedShocks": [
+        {
+          "id": "unigel",
+          "z": 0.85
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,55 @@
+name: WorldGraph checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: worldgraph
+          POSTGRES_PASSWORD: worldgraph_local
+          POSTGRES_DB: worldgraph_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U worldgraph -d worldgraph_test"
+          --health-interval 4s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.23"
+          enable-cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --project apps/api --python 3.11 --frozen
+      - run: pnpm test
+      - run: pnpm build
+      - run: apps/api/.venv/bin/ruff check apps/api/app apps/api/tests
+      - run: apps/api/.venv/bin/python -m pytest -q apps/api/tests
+      - name: Migrate PostgreSQL and test persistence
+        env:
+          PGPASSWORD: worldgraph_local
+          TEST_DATABASE_URL: postgresql+asyncpg://worldgraph:worldgraph_local@127.0.0.1:5432/worldgraph_test
+        run: |
+          psql -h 127.0.0.1 -U worldgraph -d worldgraph_test -v ON_ERROR_STOP=1 -f supabase/migrations/001_initial_schema.sql
+          apps/api/.venv/bin/python -m pytest -q apps/api/tests/test_snapshots.py
+      - run: docker compose --profile postgres config --quiet
+      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: pnpm test:e2e
+      - name: Verify optional PyG download on CPU
+        run: |
+          uv pip install --no-cache --python apps/api/.venv/bin/python --torch-backend=cpu -r apps/api/requirements-pyg.txt
+          apps/api/.venv/bin/python -c "from torch_geometric.data import HeteroData"
+          apps/api/.venv/bin/python -m pytest -q apps/api/tests/test_snapshots.py -k 'export_pyg_reconstructs'
