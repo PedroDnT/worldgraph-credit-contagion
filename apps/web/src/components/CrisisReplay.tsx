@@ -82,7 +82,7 @@ export default function CrisisReplay() {
   return (
     <main className="replay">
       <header>
-        <a href="/The-Silent-Fund.html">
+        <a href="/Americanas.html">
           <ArrowLeft /> Back to demo
         </a>
         <strong>WorldGraph</strong>
@@ -132,8 +132,14 @@ export default function CrisisReplay() {
             <a href={crisis.source} target="_blank" rel="noopener noreferrer">
               {crisis.name} entered judicial reorganization in {crisis.year}.
             </a>{" "}
-            We model that event as a default. All exposures and outcomes are illustrative.
+            We model that event as a default. Exposures are illustrative. Bank scores cannot establish
+            insolvency because the model lacks capital and liquidity buffers from bank filings.
           </p>
+          {crisis.id === "amer3" && (
+            <a href="/Americanas.html" target="_blank" rel="noopener">
+              See actual fund returns · SILO + CVM ↗
+            </a>
+          )}
           {!comparing && (
             <>
               <label>
@@ -207,7 +213,7 @@ export default function CrisisReplay() {
           <div className="replay-key">
             <span>Stress · 0 to 100</span>
             <span>45+ elevated</span>
-            <span>85+ default</span>
+            <span>85+ model threshold</span>
           </div>
           <Canvas view={view} onSelect={select} />
           <div className="replay-time">

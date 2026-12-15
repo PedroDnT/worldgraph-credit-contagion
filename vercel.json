@@ -1,7 +1,7 @@
 {
   "framework": null,
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm --filter @worldgraph/web silent-fund && VITE_BROWSER_STORAGE=1 pnpm build && cd apps/web/dist && cp index.html workbench.html && cp The-Silent-Fund.html index.html",
+  "buildCommand": "pnpm --filter @worldgraph/web silent-fund && VITE_BROWSER_STORAGE=1 pnpm build && cd apps/web/dist && cp index.html workbench.html && cp Americanas.html index.html",
   "outputDirectory": "apps/web/dist",
   "functions": {
     "api/index.py": {

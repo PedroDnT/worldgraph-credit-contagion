@@ -41,7 +41,7 @@ for (const width of [1440, 390]) {
     await expect(light.locator("td").last()).toHaveText("0")
     await expect(page.getByRole("slider")).toHaveValue("11")
     await page.getByRole("link", { name: "Back to demo" }).click()
-    await expect(page.getByRole("button", { name: "Infer the links" })).toBeVisible()
+    await expect(page.locator("#graph")).toContainText("IAJA WA 4")
   })
 }
 test("advanced tools open the full catalog with the selected shock", async ({ page }) => {

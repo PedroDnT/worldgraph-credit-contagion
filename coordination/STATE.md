@@ -43,3 +43,17 @@ triggers. The demo remains synthetic. The guided view compares matched runs with
 single changed assumption in another tab. Advanced tools retain the original simulator.
 Verify the demo round trip and comparisons at 390 and 1440 px before publishing from
 codex/silent-fund. Keep the public API, browser-only storage and main unchanged.
+
+## Americanas research | 15 Dec 2026
+
+Local study in research/americanas, linked from the guided case to /Americanas.html.
+CVM Dec 2022 reports filtered by delivery and confidentiality through Jan 10, SILO
+sample reconciliation, January 2023 quota returns. Matched simulation on observed
+links versus one layer of ownership. The synthetic bank threshold is not a solvency
+test. Keep original engine unchanged for reproducibility. No production publication.
+
+## Americanas public release
+Pedro approved publication on codex/silent-fund. WorldGraph maintainer owns release verification.
+Vercel root now selects the historical report. The illustrative workbench and The Silent Fund remain separate.
+The offline build checks the holdings behind each path. Chrome passed at 390 and 1440 px.
+Verify GitHub CI and the live root, simulator and return link after push. No changes to main or private storage.

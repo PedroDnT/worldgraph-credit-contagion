@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Americanas | WorldGraph</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #091716;
+      color: #eff8f3;
+      margin: 0;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      width: min(1100px, 92%);
+      margin: auto;
+      padding-bottom: 70px;
+    }
+    header,
+    .row,
+    nav {
+      display: flex;
+      gap: 15px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header,
+    section {
+      border-bottom: 1px solid #2e4540;
+      padding: 26px 0;
+    }
+    section {
+      padding: 34px 0;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0 0 12px;
+    }
+    h1 {
+      font:
+        500 clamp(36px, 5vw, 62px)/1.08 Georgia,
+        serif;
+      max-width: 24ch;
+      letter-spacing: -0.04em;
+      margin: 12px 0 20px;
+    }
+    h2 {
+      letter-spacing: -0.035em;
+      line-height: 1.22;
+      font-size: clamp(24px, 3vw, 34px);
+    }
+    p,
+    td {
+      color: #c1d3ce;
+    }
+    p {
+      max-width: 83ch;
+    }
+    a,
+    summary,
+    em {
+      color: #bdf3ac;
+    }
+    em {
+      font-style: normal;
+    }
+    small,
+    .tag {
+      color: #9dc4bb;
+      font:
+        13px/1.5 ui-monospace,
+        monospace;
+    }
+    .tag {
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    a {
+      text-underline-offset: 4px;
+    }
+    summary {
+      cursor: pointer;
+      margin: 16px 0;
+    }
+    input,
+    button,
+    select {
+      background: #162c29;
+      border: 1px solid #42605b;
+      border-radius: 9px;
+      color: #f5fcf8;
+      font: inherit;
+      padding: 9px 13px;
+      max-width: 100%;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover,
+    button[aria-pressed="true"] {
+      color: #092717;
+      background: #bef0a8;
+    }
+    nav {
+      justify-content: flex-start;
+      margin: 22px 0 12px;
+    }
+    label {
+      font-size: 14px;
+    }
+    select {
+      margin-left: 5px;
+    }
+    .metric {
+      padding: 12px 0;
+      display: grid;
+      grid-template-columns: 180px 1fr 86px;
+      align-items: center;
+      gap: 10px;
+    }
+    .bar {
+      height: 22px;
+      border-radius: 5px;
+      background: #1e3230;
+    }
+    .bar i {
+      display: block;
+      background: #8faebd;
+      height: 100%;
+      border-radius: 5px;
+    }
+    .metric:last-child i {
+      background: #bcf5ac;
+    }
+    .metric strong {
+      text-align: right;
+    }
+    #insight {
+      font-size: 19px;
+      color: #bfefad;
+      margin: 16px 0;
+    }
+
+    #graph {
+      background:
+        radial-gradient(#23413b 1px, transparent 1px) 0 0/18px 18px,
+        #0e211e;
+      border: 1px solid #294740;
+      border-radius: 18px;
+      margin: 18px 0;
+      overflow: hidden;
+    }
+    #graph svg {
+      display: block;
+      width: 100%;
+    }
+    #compare {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #142d28;
+      gap: 1px;
+    }
+    #compare div {
+      padding: 16px 5%;
+      text-align: center;
+    }
+    #compare b {
+      display: block;
+      font-size: clamp(20px, 3vw, 32px);
+      font-weight: 500;
+    }
+    #route {
+      margin: 0;
+      min-width: 0;
+      width: min(100%, 480px);
+    }
+    #selection {
+      overflow-wrap: anywhere;
+      font-weight: 500;
+    }
+    #assets {
+      overflow-wrap: anywhere;
+    }
+    header b {
+      margin-right: auto;
+    }
+    td button {
+      padding: 4px 8px;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+    #explore {
+      scroll-margin-top: 12px;
+    }
+    #bank {
+      width: 100%;
+      max-width: 690px;
+      display: block;
+      margin: 18px auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: right;
+      padding: 11px 6px;
+      border-bottom: 1px solid #28453d;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+      min-width: 250px;
+    }
+    td:first-child {
+      max-width: 420px;
+      font-size: 12px;
+    }
+    td small {
+      display: block;
+    }
+    th {
+      color: #bceaca;
+      font-weight: 500;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    input {
+      width: min(100%, 380px);
+    }
+    .down {
+      color: #ffac96;
+    }
+    #more {
+      margin: 16px 0;
+    }
+    footer {
+      padding-top: 24px;
+    }
+    @media (max-width: 660px) {
+      .metric {
+        grid-template-columns: 1fr auto;
+      }
+      .bar {
+        grid-row: 2;
+        grid-column: 1/3;
+        height: 13px;
+      }
+      #compare small {
+        font: 12px/1.3 system-ui;
+        display: block;
+      }
+      header {
+        gap: 12px;
+        padding: 16px 0;
+      }
+      section {
+        padding: 24px 0;
+      }
+      header {
+        font-size: 13px;
+      }
+      nav {
+        gap: 9px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>WorldGraph</b><a href="#fundos">1.123 fundos</a><a href="/workbench">Simulador ↗</a>
+    </header>
+    <section>
+      <span class="tag">Americanas · Janeiro de 2023</span>
+      <h1>O risco escondido nas cotas</h1>
+      <p>
+        O IAJA WA 4 não tinha debêntures da Americanas na carteira. Mas investia no Western, que tinha
+        quatro. O simulador não detectou o choque no IAJA. A cota caiu 2,15%.
+      </p>
+      <div id="explore" class="row">
+        <small>Carteiras de 31 dez 2022 · CVM + SILO</small
+        ><select aria-label="Caminho da exposição" id="route"></select>
+      </div>
+      <div id="graph">
+        <svg id="network" role="img" aria-label="Caminho da exposição"></svg>
+        <div id="compare" aria-live="polite">
+          <div><small>Exposição direta</small><b id="direct"></b></div>
+          <div><small>Direta + indireta</small><b style="color: #bdf3ac" id="total"></b></div>
+          <div><small>Cota · 11 a 19 jan</small><b id="actual"></b></div>
+        </div>
+      </div>
+      <p id="selection"></p>
+      <p id="signal"></p>
+      <details>
+        <summary>Ver posições deste caminho em reais</summary>
+        <p id="assets"></p>
+      </details>
+      <a href="#fundos">Explorar outro fundo ↓</a> · <button id="reset">Voltar ao IAJA</button>
+      <details>
+        <summary>Como conferimos o IAJA e o Western</summary>
+        <p>
+          O IAJA WA 4 (36.875.602/0001-30) tinha R$ 114.419.266,06 aplicados no Western de um patrimônio
+          de R$ 262.501.625,30. O Western (09.087.708/0001-04) declarou quatro posições em debêntures da
+          Americanas sobre um patrimônio de R$ 1.307.280.391,29.
+        </p>
+        <p>
+          As 159 linhas dos dois fundos fecham com o patrimônio declarado de cada um até o centavo,
+          subtraindo os valores a pagar. A carteira do Western foi entregue em 7 de janeiro e a do IAJA
+          em 9 de janeiro.
+        </p>
+      </details>
+      <button id="example">Comparar IAJA e Western</button>
+    </section>
+    <section>
+      <h2>Quem entrou na lista de risco?</h2>
+      <p>
+        O ranking usa as posições de 1.123 fundos, sem usar os retornos de janeiro como entrada. As
+        barras mostram quantos dos selecionados perderam mais de 1% da cota. O denominador exclui quem
+        ficou sem cotação na janela.
+      </p>
+      <nav>
+        <label
+          >Janela
+          <select id="day">
+            <option value="10">2 a 10 jan · controle</option>
+            <option value="12">11 a 12 jan</option>
+            <option value="19" selected>11 a 19 jan</option>
+            <option value="31">11 a 31 jan</option>
+          </select></label
+        ><label
+          >Tamanho da lista
+          <select id="top">
+            <option>50</option>
+            <option selected>100</option>
+            <option>200</option>
+          </select></label
+        >
+      </nav>
+      <div id="bars"></div>
+      <p id="insight" aria-live="polite"></p>
+      <p id="corr"></p>
+      <small
+        >Estudo retrospectivo de um único evento. A janela de controle termina no corte dos dados e serve
+        só como diagnóstico.</small
+      >
+      <details>
+        <summary>Como fizemos a comparação</summary>
+        <p>
+          O motor usa a mesma rede, parâmetros de 2023 e semente 42 em duas simulações de 12 passos. Em
+          uma delas, a Americanas deixa de pagar no passo 1. O índice bruto é o nível final de estresse.
+          O efeito do choque é a diferença entre os índices com e sem esse evento. Os passos não
+          equivalem a dias.
+        </p>
+        <p>
+          As ligações representam valores de mercado divididos pelo patrimônio do fundo. O motor original
+          trata cotas como dívida e exige estresse acima de 35 para transmitir pressão. Na simulação,
+          esse filtro zerou o efeito em todos os fundos com exposição exclusivamente indireta. O ranking
+          pelo efeito do choque coincidiu com o da exposição direta nos primeiros 100.
+        </p>
+        <p>
+          A alternativa soma debêntures próprias e uma camada de cotas. Cada participação é multiplicada
+          pelo peso da dívida no fundo investido. Esse cálculo ordena exposição. Ele não estima a perda
+          exata, nem uma probabilidade de insolvência.
+        </p>
+        <p>
+          Em 141 fundos, o valor bruto das cotas identificadas supera o patrimônio líquido. Excluindo
+          esses fundos, a lista dos 100 primeiros identifica 74 perdas com a rede e 65 com o efeito do
+          choque. No conjunto original de 1.119 fundos com cota em 11 e 19 de janeiro, houve 96 perdas
+          acima de 1%.
+        </p>
+        <p>
+          Renda variável, outras dívidas, derivativos e operações entre a carteira de dezembro e a crise
+          podem afetar a cota. Fundos que investem no mesmo veículo não são observações independentes. A
+          janela, os cortes e o método foram avaliados depois da crise.
+        </p>
+      </details>
+    </section>
+    <section id="fundos">
+      <h2>Do CNPJ ao resultado</h2>
+      <p>
+        Posições em 31/12/2022, com entrega ativa e fim de sigilo até 10/01/2023. Os valores de exposição
+        são percentuais do patrimônio. A última coluna mostra o retorno da cota desde 11 de janeiro.
+      </p>
+      <nav>
+        <input type="search" id="search" placeholder="Nome ou CNPJ" aria-label="Nome ou CNPJ" /><select
+          id="filter"
+          aria-label="Exposição"
+        >
+          <option value="all">Todos os fundos</option>
+          <option value="ind">Só indireta</option>
+          <option value="dir">Com dívida direta</option>
+          <option value="case">IAJA e Western</option></select
+        ><select id="end" aria-label="Data final">
+          <option>12</option>
+          <option selected>19</option>
+          <option>31</option>
+        </select>
+      </nav>
+      <small id="number"></small>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Fundo · CNPJ</th>
+              <th>Direta</th>
+              <th>Indireta</th>
+              <th>Total</th>
+              <th>Choque<br />pontos</th>
+              <th>Retorno</th>
+            </tr>
+          </thead>
+          <tbody id="body"></tbody>
+        </table>
+      </div>
+      <button id="more">Mostrar mais</button>
+    </section>
+    <section>
+      <span class="tag">Teste de consistência</span>
+      <h2>Por que o BTG passou de 85?</h2>
+      <p>
+        O exemplo original representa o BTG como um fundo com peso fictício de 0,38 na ligação com a
+        Americanas. Uma venda forçada simulada na ligação com a Kapitalo amplifica o choque. Não há
+        evidência aqui de que essa ligação corresponda a posições reais.
+      </p>
+      <svg
+        id="bank"
+        role="img"
+        aria-label="No passo 8, índice fictício de 97,9 com a ligação e 72,0 sem ela"
+        viewBox="0 0 540 200"
+      ></svg>
+      <p>
+        <span class="down">Com a ligação, 97,9.</span> <em>Sem ela, 72,0.</em> A diferença no passo 8
+        explica a classificação. Nenhuma das duas trajetórias mede a solvência do banco.
+      </p>
+      <p>
+        O Banco BTG Pactual S.A. individual tinha R$ 42,26 bilhões de patrimônio líquido em setembro de
+        2022 e registrou R$ 2,13 bilhões de lucro líquido no primeiro trimestre de 2023, segundo o
+        IF.data. Os fundos que levam a marca BTG têm patrimônios próprios. Para estimar o impacto sobre o
+        banco faltam exposição líquida, garantias, recuperações, provisões e capital regulatório.
+      </p>
+    </section>
+    <footer>
+      <div class="row">
+        <a href="/workbench">Abrir simulador completo · cenários ilustrativos ↗</a
+        ><a href="/The-Silent-Fund.html">Outra demo · The Silent Fund ↗</a>
+      </div>
+      <details>
+        <summary>Fontes e limites da reconstrução</summary>
+        <p>
+          O
+          <a
+            href="https://www.gov.br/cvm/pt-br/assuntos/noticias/2023/atualizacao-de-informacoes-relativas-a-fatos-no-ambito-da-companhia-aberta-americanas-s-a-1"
+            >fato relevante de 11 de janeiro</a
+          >
+          define o evento. O teste é condicional ao choque. Não prevê o anúncio.
+        </p>
+        <p>
+          Usamos os blocos 2, 4, 6 e PL do <a href="https://dados.cvm.gov.br/dataset/fi-doc-cda">CDA</a>,
+          o registro de <a href="https://dados.cvm.gov.br/dataset/fi-doc-entrega">entrega</a> e as cotas
+          do <a href="https://dados.cvm.gov.br/dataset/fi-doc-inf_diario">informe diário</a>. São
+          arquivos históricos revisados. A entrega não comprova a data exata da publicação. A amostra só
+          cobre fundos com exposição identificada. Ausência de uma posição visível não garante ausência
+          de risco. A reconstrução cobre debêntures e uma camada de cotas, sem reproduzir a carteira
+          completa nem os livros dos bancos.
+        </p>
+        <p>
+          O SILO identificou a emissora e permitiu conferir 25 registros do bloco 6, incluindo 10 CCBs
+          excluídas da estimativa. A cobertura vem da CVM. Os dados do banco vêm do
+          <a href="https://www3.bcb.gov.br/ifdata/">BCB IF.data</a> via Balanços.AI, CNPJ
+          30.306.294/0001-45, nível individual.
+        </p>
+      </details>
+      <small>WorldGraph · Estudo retrospectivo · Dezembro de 2026</small>
+    </footer>
+  </main>
+  <script>
+    const { graph, funds, metrics, bank } = __DATA__
+    const $ = (id) => document.getElementById(id)
+    const fmt = (x, n = 2) =>
+      x.toLocaleString("pt-BR", { minimumFractionDigits: n, maximumFractionDigits: n })
+
+    const initial = "36875602000130"
+    const short = (k) =>
+      k === initial ? "IAJA WA 4" : k === "09087708000104" ? "Western Asset Prev Credit" : graph[k][0]
+    const pct = (x) => (x == null ? "Sem cota" : fmt(x) + "%")
+    const brl = (x) => "R$ " + fmt(x)
+    let selected, paths
+    function choose(k) {
+      selected = funds.find((r) => r[0] === k)
+      paths = [...(selected[2] ? [[k, null]] : []), ...graph[k][3]]
+      $("route").replaceChildren(
+        ...paths.map(
+          ([t, v], i) =>
+            new Option(
+              i +
+                1 +
+                " de " +
+                paths.length +
+                " · " +
+                (v == null ? "Direta · " + short(t) : "Via " + short(t)),
+              i,
+            ),
+        ),
+      )
+      $("route").disabled = paths.length === 1
+      draw()
+    }
+    function draw() {
+      const [k, name, direct, , total, score, , actual] = selected
+      const [t, value] = paths[+$("route").value]
+      const [, pl, debt, , change] = graph[t]
+      const weight = (100 * debt.reduce((n, d) => n + d[1], 0)) / pl
+      const share = value == null ? 100 : (100 * value) / graph[k][1]
+      const svg = $("network"),
+        mobile = svg.clientWidth < 720
+      const width = mobile ? 350 : 1000,
+        height = mobile ? (value == null ? 236 : 350) : 208
+      svg.setAttribute("viewBox", [0, 0, width, height].join(" "))
+      svg.replaceChildren()
+      function add(type, attrs, label) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", type)
+        for (const [key, v] of Object.entries(attrs)) el.setAttribute(key, v)
+        if (label != null) el.textContent = label
+        svg.append(el)
+        return el
+      }
+      const ink = "#eff8f3",
+        green = "#bdf3ac",
+        blue = "#8dd9d4",
+        red = "#ffac96"
+      function label(x, y, text, fill = ink, size = 15, bold = 500) {
+        add(
+          "text",
+          {
+            x,
+            y,
+            fill,
+            "font-size": size,
+            "font-weight": bold,
+            "text-anchor": mobile ? "start" : "middle",
+          },
+          text,
+        )
+      }
+      const step = mobile ? 116 : value == null ? 680 : 340
+      const x = (i) => (mobile ? 35 : 160 + step * i),
+        y = (i) => (mobile ? 56 + i * step : 82)
+      function edge(i, lines, caption) {
+        const X = x(i),
+          Y = y(i)
+        lines.forEach(([code, amount], j) => {
+          const bend = (j - (lines.length - 1) / 2) * Math.min(24, 90 / lines.length)
+          const d = mobile
+            ? `M${X} ${Y} q${bend} 58 0 116`
+            : `M${X} ${Y} q${step / 2} ${bend * 2} ${step} 0`
+          const line = add("path", {
+            d,
+            fill: "none",
+            stroke: i ? green : blue,
+            "stroke-width": i ? 3 : 1.7,
+          })
+          const title = add("title", {}, code + " · " + brl(amount))
+          line.append(title)
+        })
+        label(
+          mobile ? 78 : X + step / 2,
+          mobile ? Y + 62 : 28,
+          caption,
+          i ? green : blue,
+          mobile ? 13 : 15,
+        )
+      }
+      function node(i, title, sub, color, symbol) {
+        const X = x(i),
+          Y = y(i),
+          r = mobile ? 19 : 26
+        add("circle", { cx: X, cy: Y, r: r + 7, fill: "#0e211e", stroke: color, "stroke-opacity": 0.45 })
+        add("circle", { cx: X, cy: Y, r, fill: color })
+        label(mobile ? X - 6 : X, Y + 6, symbol, "#091716", 18, 700)
+        const max = mobile ? 28 : 29
+        label(
+          mobile ? 78 : X,
+          mobile ? Y - 3 : 149,
+          title.length > max ? title.slice(0, max - 1) + "…" : title,
+          ink,
+          mobile ? 14 : 17,
+          600,
+        )
+        label(mobile ? 78 : X, mobile ? Y + 18 : 174, sub, color, 14)
+      }
+      edge(0, debt, pct(weight) + " do PL em dívida")
+      if (value != null) edge(1, [["Cotas", value]], pct(share) + " do PL em cotas")
+      node(
+        0,
+        "Americanas",
+        debt.length + " " + (debt.length === 1 ? "posição" : "posições") + " em debêntures",
+        red,
+        "A",
+      )
+      node(1, short(t), "Cota · " + pct(change), blue, "1")
+      if (value != null) node(2, short(k), "Cota · " + pct(actual), green, "2")
+      $("direct").textContent = pct(direct)
+      $("total").textContent = pct(total)
+      $("actual").textContent = pct(actual)
+      $("actual").className = actual < 0 ? "down" : ""
+      $("selection").textContent = name + " · " + k
+      $("signal").textContent =
+        (value == null
+          ? "Dívida direta de " + pct(weight)
+          : pct(weight) + " × " + pct(share) + " ≈ " + pct((weight * share) / 100)) +
+        " do patrimônio neste caminho. " +
+        (paths.length > 1 ? "O total soma os " + paths.length + " caminhos. " : "") +
+        "Efeito do choque no índice de estresse do fundo em pontos: " +
+        fmt(score, 3) +
+        ". A cota reflete toda a carteira."
+      $("assets").textContent =
+        graph[t][0] +
+        " (" +
+        t +
+        ") · PL " +
+        brl(pl) +
+        " · " +
+        debt.map(([code, v]) => code + " " + brl(v)).join(" · ") +
+        (value == null
+          ? ""
+          : ". O fundo selecionado aplicou " +
+            brl(value) +
+            " nesse veículo, de um PL de " +
+            brl(graph[k][1]) +
+            ".")
+    }
+    function explore(k) {
+      choose(k)
+      $("explore").scrollIntoView()
+      $("reset").focus({ preventScroll: true })
+    }
+    $("reset").onclick = () => explore(initial)
+    $("route").onchange = draw
+    choose(initial)
+    window.addEventListener("resize", draw)
+    function update() {
+      let data = metrics.filter((r) => r[1] === $("day").value && r[2] === +$("top").value)
+      $("bars").innerHTML = data
+        .map(
+          (r, i) =>
+            '<div class="metric"><span>' +
+            ["Índice bruto", "Efeito do choque", "Exposição direta", "Direta + indireta"][i] +
+            '</span><div class="bar"><i style="width:' +
+            (100 * r[6]) / r[5] +
+            '%"></i></div><strong>' +
+            r[6] +
+            " / " +
+            r[5] +
+            "</strong></div>",
+        )
+        .join("")
+      const [a, b, c, d] = data,
+        diff = d[6] - b[6]
+      $("insight").textContent =
+        diff === 0
+          ? "As duas listas identificam o mesmo número de perdas."
+          : "Ao seguir as cotas, a lista identifica " +
+            Math.abs(diff) +
+            " " +
+            (Math.abs(diff) === 1 ? "perda" : "perdas") +
+            (diff > 0 ? " a mais" : " a menos") +
+            " que o efeito do choque."
+      $("corr").textContent =
+        "Nos " +
+        d[4] +
+        " fundos com cota nas duas datas, a correlação de Spearman com o retorno foi " +
+        fmt(b[8], 3) +
+        " para o efeito do choque e " +
+        fmt(d[8], 3) +
+        " para a exposição total. Quanto mais negativa, mais os fundos no topo do ranking tenderam a perder."
+      if (d[1] !== "10") {
+        $("end").value = d[1]
+        list()
+      }
+    }
+    let limit = 15
+    function list() {
+      const f = $("filter").value,
+        t = $("search")
+          .value.toLowerCase()
+          .replace(/[.\/-]/g, "")
+      const items = funds.filter(
+        (r) =>
+          (r[0] + r[1].toLowerCase()).includes(t) &&
+          (f === "all" ||
+            (f === "ind" && !r[2]) ||
+            (f === "dir" && r[2]) ||
+            (f === "case" && ["36875602000130", "09087708000104"].includes(r[0]))),
+      )
+      $("number").textContent = items.length + " fundos · ordenados por exposição total"
+      $("body").replaceChildren()
+      for (let r of items.slice(0, limit)) {
+        const tr = $("body").insertRow()
+        const name = tr.insertCell()
+        name.textContent = r[1]
+        const small = document.createElement("small")
+        small.textContent = r[0]
+        const button = document.createElement("button")
+        button.textContent = "Ver grafo ↑"
+        button.onclick = () => explore(r[0])
+        name.append(small, button)
+        for (const i of [2, 3, 4, 5, 6 + $("end").selectedIndex]) {
+          const cell = tr.insertCell()
+          cell.textContent = r[i] == null ? "—" : fmt(r[i], i === 5 ? 3 : 2) + (i === 5 ? "" : "%")
+          if (r[i] < -1) cell.className = "down"
+        }
+      }
+      $("more").hidden = items.length <= limit
+    }
+    for (let id of ["filter", "search", "end"])
+      $(id).oninput = () => {
+        limit = 15
+        list()
+      }
+    $("more").onclick = () => {
+      limit += 50
+      list()
+    }
+    $("example").onclick = () => {
+      $("search").value = ""
+      $("filter").value = "case"
+      $("end").value = "19"
+      list()
+      $("fundos").scrollIntoView()
+    }
+    $("day").onchange = $("top").onchange = update
+    $("bank").innerHTML =
+      '<path d="M30 42H510" stroke="#bea16a" stroke-dasharray="5 4"/><text x="3" y="45" fill="#edca8f">85</text>' +
+      [0, 3]
+        .map(
+          (i) =>
+            '<polyline stroke="' +
+            (i ? "#bcf5ac" : "#ffac96") +
+            '" fill="none" stroke-width="3" points="' +
+            bank[i].map((v, t) => 30 + 40 * t + "," + (178 - v * 160)).join(" ") +
+            '"/>',
+        )
+        .join("") +
+      [0, 4, 8, 12]
+        .map((t) => '<text x="' + (26 + 40 * t) + '" y="197" fill="#bcd1c9">' + t + "</text>")
+        .join("")
+    update()
+  </script>
+</html>
