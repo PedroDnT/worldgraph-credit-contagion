@@ -98,3 +98,9 @@ WorldGraph maintainer integrated the PR base on codex/silent-fund only. The PR m
 Vitest 4.1.11 with coverage-v8 3.2.7. Pin both to 4.1.11 and update together.
 Local frozen install, tests and build passed with all four thresholds at 100%.
 Verify push and pull_request checks on the new head. No merge to main.
+
+## Dependabot security update after PR 4
+PR 4 merged at ee30f0a. Owner WorldGraph maintainer. Work only on codex/dependabot-vitest-mocker.
+Dependabot run 51110526706 could not resolve @vitest/mocker above Vitest's 4.1.11 pin.
+Update Vitest and coverage-v8 together to 4.1.12. Frozen install, tests and build passed.
+pnpm audit went from two advisories to zero. Verify PR checks and leave the PR open for review.
