@@ -84,3 +84,11 @@ AgroGalaxy release candidate. Matched four CRA series across three FIAGROs.
 20 daily funds, 13 excluding one inferred position and six holders. Top-five overlap
 is 1 motor, 2 direct with 19 ties, 2 graph. No top-100 inference on this sample.
 Three-case demo and source checks in research/agrogalaxy. Production verification via Vercel and GitHub CI.
+
+## EXES presentation
+Pedro authorized the EXES walkthrough as production landing page on codex/silent-fund.
+WorldGraph maintainer owns release. Show original zero stress delta first, then the FIAGRO path,
+then observed quota return. Separate portfolio exposure from causal attribution.
+All 12 simulated steps checked for EXES and Araguaia. Peak Araguaia stress 32.64 below 35.
+Keep existing study query links, model, snapshots and simulator. Validate step isolation, navigation,
+desktop and mobile, then production commit and CI. Main remains untouched.

@@ -136,7 +136,7 @@ export default function CrisisReplay() {
             insolvency because the model lacks capital and liquidity buffers from bank filings.
           </p>
           {crisis.id === "amer3" && (
-            <a href="/Americanas.html" target="_blank" rel="noopener">
+            <a href="/Americanas.html?caso=americanas" target="_blank" rel="noopener">
               See actual fund returns · SILO + CVM ↗
             </a>
           )}
