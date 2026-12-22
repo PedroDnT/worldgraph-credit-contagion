@@ -92,3 +92,9 @@ then observed quota return. Separate portfolio exposure from causal attribution.
 All 12 simulated steps checked for EXES and Araguaia. Peak Araguaia stress 32.64 below 35.
 Keep existing study query links, model, snapshots and simulator. Validate step isolation, navigation,
 desktop and mobile, then production commit and CI. Main remains untouched.
+
+## PR 4 coverage compatibility
+WorldGraph maintainer integrated the PR base on codex/silent-fund only. The PR merge used
+Vitest 4.1.11 with coverage-v8 3.2.7. Pin both to 4.1.11 and update together.
+Local frozen install, tests and build passed with all four thresholds at 100%.
+Verify push and pull_request checks on the new head. No merge to main.
