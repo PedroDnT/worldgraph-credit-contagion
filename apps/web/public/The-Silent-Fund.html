@@ -1082,6 +1082,37 @@ details[open] {
   }
 }
 
+#workbench {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 20px;
+  background: var(--leaf);
+  color: var(--deep);
+  border-radius: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  margin-bottom: 10px;
+}
+#workbench:hover {
+  background: #dbffcd;
+}
+.page[data-scene="2"] #go,
+.page[data-scene="2"] #back {
+  background: transparent;
+  color: var(--body);
+  min-height: 40px;
+  height: 40px;
+  font-size: 14px;
+  padding: 0 10px;
+  gap: 10px;
+}
+.page[data-scene="2"] #go:hover,
+.page[data-scene="2"] #back:hover {
+  background: var(--dark);
+}
+
     </style>
   </head>
   <body>
@@ -1111,7 +1142,7 @@ details[open] {
               <rect x="4" y="3" width="16" height="18" rx="2" />
               <path d="M8 8h8M8 12h8M8 16h4" />
             </svg>
-            Method
+            How it works
           </button>
           <button id="expand" class="icon" title="Full screen" aria-label="Full screen">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1149,6 +1180,9 @@ details[open] {
               ><input type="checkbox" id="toggle" role="switch" /><span id="choiceText"></span
             ></label>
           </div>
+          <a id="workbench" href="/workbench" hidden
+            >Open full simulator <span aria-hidden="true">↗</span></a
+          >
           <div class="actions">
             <button id="back" class="icon" title="Back" aria-label="Back" hidden>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
@@ -1166,20 +1200,34 @@ details[open] {
     </div>
     <dialog id="notes" aria-labelledby="notesTitle">
       <div class="notes-title">
-        <h2 id="notesTitle">Inside the experiment</h2>
+        <h2 id="notesTitle">How it works</h2>
         <button id="close" class="icon" aria-label="Close method">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18" /></svg>
         </button>
       </div>
       <p>
-        Can the other funds’ stress readings tell us whether Beacon is in the first wave of defaults?
+        <b>1. Hide one fund.</b> We can see seven funds for eight steps. Beacon’s readings stay hidden.
       </p>
-      <h3>What the analyst knows</h3>
       <p>
-        Atlas and Echo each invest 30% in Luma. The other six have no direct exposure. Each fund shares
-        two distinct illiquid positions with two different funds. Every shared position has a weight of
-        20%. Who shares with whom is hidden.
+        <b>2. Try every network.</b> We test 3,507 ways the funds could share assets. We keep only the
+        networks that match the visible readings.
       </p>
+      <p>
+        <b>3. Check the prediction.</b> We run those networks forward. If they disagree about Beacon, we
+        say so. Then we reveal what happened in the simulation.
+      </p>
+      <details>
+        <summary>Model assumptions</summary>
+        <p>
+          Atlas and Echo each invest 30% in Luma. The other six hold none. Each fund shares two positions
+          with different neighbors, each worth 20%. A match must stay within two stress points of every
+          visible reading.
+        </p>
+        <p>
+          Luma defaults at step 1. Above 60 stress points, forced selling puts extra pressure on other
+          holders. At 85 a fund fails. The switch removes only that extra pressure.
+        </p>
+      </details>
       <details>
         <summary>Inspect the eight input steps</summary>
         <div class="table-wrap" tabindex="0" aria-label="Stress readings by fund and step">
@@ -1190,26 +1238,11 @@ details[open] {
           observations after step 8 enter the search.
         </p>
       </details>
-      <h3>How the search works</h3>
-      <p>
-        There are 3,507 ways to connect eight named funds with two neighbors each, including disconnected
-        groups. We simulate every arrangement, keeping only those within two stress points of every
-        available reading. Each match then runs forward to find its first fund defaults.
-      </p>
       <details id="explain" hidden>
         <summary>How can we infer Beacon’s links?</summary>
         <p id="reason"></p>
-        <p class="small">
-          Counts describe compatible networks under these assumptions. They are not estimated
-          probabilities.
-        </p>
+        <p class="small">Counts show how many networks fit. They do not measure probability.</p>
       </details>
-      <h3>Why a shared asset matters</h3>
-      <p>
-        Luma defaults at step 1. If a fund’s stress exceeds 60, the model amplifies the impact of selling
-        illiquid assets on other holders. The default threshold is 85. Each step is a model update. The
-        control keeps the shared holdings and turns off the extra impact from forced sales.
-      </p>
       <details id="sweep" hidden>
         <summary>What if the 20% assumption is wrong?</summary>
         <p class="small">
@@ -1725,7 +1758,7 @@ details[open] {
       text = presentation(
         "Same shock.",
         "All eight hold.",
-        "Without fire-sale amplification, Beacon’s stress reaches " + Math.round(counter[target]) + " instead of " + Math.round(opened.rows[opened.at - 1][target]) + ". All eight funds stay below the default threshold of 85 through step " + opened.at + "."
+        "Without that extra selling pressure, Beacon’s stress reaches " + Math.round(counter[target]) + " instead of " + Math.round(opened.rows[opened.at - 1][target]) + ". All eight funds stay below the default threshold of 85 through step " + opened.at + "."
       );
     } else {
       const prediction = matches.votes[target] !== matches.count ? "With two missing feeds, the model withheld its call." : "The model flagged Beacon " + (opened.at - cutoff) + " steps earlier, without its readings.";
@@ -1738,11 +1771,13 @@ details[open] {
     }
     $("copy").innerHTML = text;
     $("back").hidden = index === 0;
+    $("workbench").hidden = index !== 2;
+    if (location.protocol === "file:") $("workbench").href = "https://the-silent-fund.vercel.app/workbench";
     $("choice").hidden = index !== 2;
     $("dataChoice").hidden = index !== 1;
     $("mask").value = muted === null ? "" : String(muted);
     $("toggle").checked = state.static;
-    $("choiceText").textContent = "Turn off fire-sale amplification";
+    $("choiceText").textContent = "Remove extra pressure from forced sales";
     $("explain").hidden = index === 0;
     $("sweep").hidden = index !== 2 || muted !== null;
     if ($("sweep").hidden) $("sweep").open = false;

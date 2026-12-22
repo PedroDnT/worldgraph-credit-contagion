@@ -4,6 +4,18 @@ A local research workbench for exploring how credit stress travels through Brazi
 
 **Interpretation matters.** Catalog exposures, historical scenarios, event labels, drawdown targets and model parameters are illustrative. They are not a verified list of defaults or a fitted forecast. The simulator uses hand-set recurrent transitions. Live previews can be partial, and some feeds lack original publication timestamps.
 
+[Open the EXES demo](https://the-silent-fund.vercel.app/) to trace AgroGalaxy exposure through FIAGRO Araguaia and compare it with the observed quota return.
+
+[Compare Americanas, Light and AgroGalaxy](https://the-silent-fund.vercel.app/?caso=comparar) using [CRA and FIAGRO holdings](research/agrogalaxy/README.md) and the [same frozen model](research/light/README.md). [Explore Americanas in January 2023](https://the-silent-fund.vercel.app/?caso=americanas). The [historical reconstruction](research/americanas/README.md) traces December 2022 portfolios through one layer of fund holdings and compares exposure rankings with observed quota returns. It is a retrospective test conditional on a shock.
+
+[Open the public workbench](https://the-silent-fund.vercel.app/workbench) or [try The Silent Fund](https://the-silent-fund.vercel.app/The-Silent-Fund.html). The public version saves snapshots, scenarios and benchmark reports in this browser only. Clearing site data removes them. SILO previews are anonymous. Benchmark inputs go to the calculation API. Server storage, scheduled capture and optional PyG exports require a private installation.
+
+## Crisis simulator
+
+[Choose an event](https://the-silent-fund.vercel.app/workbench) and use the timeline to inspect all 44 catalog entities. The first comparison isolates one modeled default against the same year without that shock. Select one change and open the comparison in a new tab. The new tab compares both runs at the same step with a matched random seed. Advanced tools open the selected setup at step zero.
+
+The linked sources document judicial reorganizations. Using a default at step one is a modeling assumption. The links, magnitudes and subsequent outcomes are illustrative. The twelve steps have no calendar frequency.
+
 ## The Silent Fund
 
 **Can a fund fail even if it owns none of the defaulted debt?** Beacon’s entire stress history is hidden. The model searches 3,507 possible networks for the links that explain the readings from the other seven funds.

@@ -1,0 +1,30 @@
+# Americanas | auditoria retrospectiva
+
+Estudo condicionado a uma quebra simulada da emissora no passo 1. O corte dos dados é 10/01/2023, anterior ao [fato relevante de 11/01](https://www.gov.br/cvm/pt-br/assuntos/noticias/2023/atualizacao-de-informacoes-relativas-a-fatos-no-ambito-da-companhia-aberta-americanas-s-a-1). A recuperação judicial é um fato jurídico distinto do choque utilizado. Este estudo não testa a antecipação da fraude.
+
+## Reprodução
+
+Use a raiz do [repositório na revisão avaliada](https://github.com/PedroDnT/worldgraph-credit-contagion/tree/455b42b7c6d55ace5972ba052057322119cfc3d4). Se estiver usando o pacote ZIP, extraia seus arquivos sobre uma cópia dessa revisão. Com as dependências de pnpm instaladas e Python 3.11+, execute `python3 research/americanas/build.py`. Para obter os dados novamente em uma cópia separada, execute antes `python3 research/americanas/collect.py`. Este último baixa cerca de 410 MB em memória e atualiza os arquivos de entrada. A API pode mudar. O teste de reprodução verifica os números da amostra congelada. Teste da página com `node research/americanas/verify.cjs` e Playwright instalado.
+
+- [CDA de 2022](https://dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/HIST/cda_fi_2022.zip), SHA-256 9d4488d0ab751825b91f4de66c2107af9efecd0ec71eb5f122f4a8769ccac929.
+- [Entregas por competência de 2022](https://dados.cvm.gov.br/dados/FI/DOC/ENTREGA/DADOS/HIST/fi_entrega_documento_2022.zip), SHA-256 391a34e0310f6bbeeab7d0709ae2e0266a5851fbb5f3865c28559bed4466ddef.
+- [Informe diário de janeiro](https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_202301.zip), SHA-256 f912b5324c304b655b22810322c5450cc2f2b2848b25731e7c99d6435fd5751e.
+- [SILO v2](https://zcjbtpxuhdekpwcxmepn.supabase.co/functions/v1/silo-api/v2/search/any?q=AMER3&limit=3) identificou AMER3 e o CNPJ 00.776.574/0001-56. Conferência de 25 linhas das primeiras páginas anônimas de funds/debentures por emissor, CNPJ do fundo e valor, respeitando multiplicidade. Dessas, 10 eram CCBs. É uma conferência parcial da mesma fonte primária, não confirmação independente. A extração principal usa CVM para não omitir as séries negociadas.
+- [BCB IF.data](https://www3.bcb.gov.br/ifdata/) via Balanços.AI, instituição 30306294, nível individual. PL em setembro/22 de R$ 42.261.952.897,98 e lucro líquido de janeiro a março/23 de R$ 2.133.223.191,89. Balanço consultado em 15/12/2026, base atualizada em 12/12/2026. Resultado posterior usado apenas como contexto. Não há estimativa da posição própria do banco.
+
+## Recorte e arquivos
+
+Posições positivas no CDA de 31/12/22 dos fundos FI com PL positivo. Bloco 4 por LAMEA3 a LAMEA8 e BTOW15. Bloco 6 por CNPJ 00776574000156, 00776574000660 ou 33014556000196 e aplicação Debêntures. Bloco 2 por CNPJ do fundo investido, apenas uma camada. Um único CDA ativo entregue até o corte e sigilo vazio ou encerrado em cada posição usada. Os arquivos são revisados e a disponibilidade pública exata não é comprovada. O filtro de entrega ativa pode excluir documentos depois retificados. Não usar a data de competência como data de publicação.
+
+Em dezembro, 608 fundos com debêntures identificadas, dos quais 250 passaram pelos filtros. Somando os 914 com cotas de fundos expostos e descontando 31 sobreposições, são 1.133. Retiramos do ranking dez fundos com posição AMER3 visível no bloco 4. Não controlamos todas as posições em ações indiretas, créditos privados, derivativos, hedges, resgates ou negociações posteriores. Não somar patrimônio do investidor e do investido como exposição única.
+
+- fundos.csv traz 1.123 CNPJs, exposições e retornos em percentuais, efeito e índices de estresse em pontos, PL e cotas. Importe os CNPJs como texto. Cota ausente fica em branco. As quatro observações ausentes no intervalo principal ficam fora do cálculo dos retornos sem reposição no ranking.
+- posicoes.csv inclui 364 posições de debêntures e 1.167 de cotas antes da exclusão de AMER3. Para as cotas, ativo é o CNPJ do investido e fim de sigilo não foi preservado no extrato após o filtro. composicao.csv contém o inventário retrospectivo bruto por categoria nos oito blocos, sem subtrair passivos. Ele não alimenta o modelo. exemplo.csv tem as 159 linhas dos dois fundos destacados, com conferência de PL.
+- comparacao.csv mede a variação simples de VL_QUOTA, sem ajuste externo de distribuições, taxa de referência ou fatores de mercado. As datas são em janeiro de 2023. rho_total é Spearman com postos médios para empates sobre toda a amostra observável. As seleções são feitas por ordem decrescente sem usar retornos. O corte de 1%, os tamanhos das listas e janelas são exploratórios. A janela inicial de controle termina no corte e não é validação fora da amostra.
+- btg.csv mostra o catálogo fictício original e três variações em escala de zero a um. A posição r28 é uma ligação ilustrativa de ativos compartilhados. Não existe aqui medida de capital regulatório nem de liquidez do banco. silo.csv documenta a conferência por CNPJ.
+
+## O que o modelo mediu
+
+A simulação usa o motor original com uma adaptação de entrada. O app de 44 nomes não tinha carteiras históricas. Substituímos a rede ilustrativa por 1.133 fundos e uma emissora, usando os parâmetros padrão de fundos observados no SILO e pesos econômicos posição/PL. Mantivemos a dinâmica de 2023 e a semente 42 em ordem de CNPJ. O motor só dispõe de uma ligação de dívida para representar a transmissão via cotas. Sem ligações de venda forçada ou crédito inventadas. Os 12 passos não são dias. O choque é uma hipótese extrema. O resultado é um ranking, não um retorno projetado.
+
+A alternativa soma exposição direta e produtos das participações pelos pesos das debêntures nos investidos. Não utiliza o retorno dos fundos investidos para prever a perda. Em 141 casos o valor bruto das cotas supera o PL. Excluindo-os, o resultado da rede passa de 80 para 74 perdas nos 100 primeiros, contra 65 do motor. Resultados descritivos dependentes entre si pela sobreposição de carteiras. A avaliação cobre apenas fundos com risco identificado, sem grupo de todos os fundos brasileiros.

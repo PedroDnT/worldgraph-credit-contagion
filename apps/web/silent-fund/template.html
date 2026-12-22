@@ -45,7 +45,7 @@
               <rect x="4" y="3" width="16" height="18" rx="2" />
               <path d="M8 8h8M8 12h8M8 16h4" />
             </svg>
-            Method
+            How it works
           </button>
           <button id="expand" class="icon" title="Full screen" aria-label="Full screen">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -83,6 +83,9 @@
               ><input type="checkbox" id="toggle" role="switch" /><span id="choiceText"></span
             ></label>
           </div>
+          <a id="workbench" href="/workbench" hidden
+            >Open full simulator <span aria-hidden="true">↗</span></a
+          >
           <div class="actions">
             <button id="back" class="icon" title="Back" aria-label="Back" hidden>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
@@ -100,20 +103,34 @@
     </div>
     <dialog id="notes" aria-labelledby="notesTitle">
       <div class="notes-title">
-        <h2 id="notesTitle">Inside the experiment</h2>
+        <h2 id="notesTitle">How it works</h2>
         <button id="close" class="icon" aria-label="Close method">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12m0-12L6 18" /></svg>
         </button>
       </div>
       <p>
-        Can the other funds’ stress readings tell us whether Beacon is in the first wave of defaults?
+        <b>1. Hide one fund.</b> We can see seven funds for eight steps. Beacon’s readings stay hidden.
       </p>
-      <h3>What the analyst knows</h3>
       <p>
-        Atlas and Echo each invest 30% in Luma. The other six have no direct exposure. Each fund shares
-        two distinct illiquid positions with two different funds. Every shared position has a weight of
-        20%. Who shares with whom is hidden.
+        <b>2. Try every network.</b> We test 3,507 ways the funds could share assets. We keep only the
+        networks that match the visible readings.
       </p>
+      <p>
+        <b>3. Check the prediction.</b> We run those networks forward. If they disagree about Beacon, we
+        say so. Then we reveal what happened in the simulation.
+      </p>
+      <details>
+        <summary>Model assumptions</summary>
+        <p>
+          Atlas and Echo each invest 30% in Luma. The other six hold none. Each fund shares two positions
+          with different neighbors, each worth 20%. A match must stay within two stress points of every
+          visible reading.
+        </p>
+        <p>
+          Luma defaults at step 1. Above 60 stress points, forced selling puts extra pressure on other
+          holders. At 85 a fund fails. The switch removes only that extra pressure.
+        </p>
+      </details>
       <details>
         <summary>Inspect the eight input steps</summary>
         <div class="table-wrap" tabindex="0" aria-label="Stress readings by fund and step">
@@ -124,26 +141,11 @@
           observations after step 8 enter the search.
         </p>
       </details>
-      <h3>How the search works</h3>
-      <p>
-        There are 3,507 ways to connect eight named funds with two neighbors each, including disconnected
-        groups. We simulate every arrangement, keeping only those within two stress points of every
-        available reading. Each match then runs forward to find its first fund defaults.
-      </p>
       <details id="explain" hidden>
         <summary>How can we infer Beacon’s links?</summary>
         <p id="reason"></p>
-        <p class="small">
-          Counts describe compatible networks under these assumptions. They are not estimated
-          probabilities.
-        </p>
+        <p class="small">Counts show how many networks fit. They do not measure probability.</p>
       </details>
-      <h3>Why a shared asset matters</h3>
-      <p>
-        Luma defaults at step 1. If a fund’s stress exceeds 60, the model amplifies the impact of selling
-        illiquid assets on other holders. The default threshold is 85. Each step is a model update. The
-        control keeps the shared holdings and turns off the extra impact from forced sales.
-      </p>
       <details id="sweep" hidden>
         <summary>What if the 20% assumption is wrong?</summary>
         <p class="small">

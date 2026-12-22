@@ -47,6 +47,7 @@ jobs:
           apps/api/.venv/bin/python -m pytest -q apps/api/tests/test_snapshots.py
       - run: docker compose --profile postgres config --quiet
       - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: node research/americanas/verify.cjs
       - run: pnpm test:e2e
       - name: Verify optional PyG download on CPU
         run: |

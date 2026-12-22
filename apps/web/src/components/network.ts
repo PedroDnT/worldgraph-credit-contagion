@@ -58,6 +58,7 @@ function available(area: Box, occupied: Box[], width: number, height: number) {
 type View = {
   sim: Simulation
   selected: string | null
+  points?: boolean
   overlay: boolean
   labels: boolean
   search: string
@@ -338,7 +339,16 @@ export function mountNetwork(
         ctx.textBaseline = "middle"
         ctx.font = `500 ${clamp(r * 0.55, 10, 14)}px "IBM Plex Mono",monospace`
         ctx.fillStyle = n.z >= 0.45 ? color : "#f1f3ef"
-        ctx.fillText(r < 17 ? n.z.toFixed(2).slice(1) : n.z.toFixed(2), 0, 0)
+        const score = n.z.toFixed(2)
+        ctx.fillText(
+          view.points
+            ? String(Math.round(n.z * 100))
+            : r < 17 && score.startsWith("0.")
+              ? score.slice(1)
+              : score,
+          0,
+          0,
+        )
       }
       ctx.restore()
       if (p.x < -r || p.x > width + r || p.y < -r || p.y > height + r) continue
@@ -525,7 +535,7 @@ export function mountNetwork(
     hud.hidden = !n && !edge
     if (n || edge) {
       hud.textContent = n
-        ? `${n.name}\n${risk(n)} · z = ${n.z.toFixed(3)}\n${n.sector} · ${money(n.amount)}`
+        ? `${n.name}\n${risk(n)} · ${view.points ? (n.z * 100).toFixed(1) + " / 100" : "z = " + n.z.toFixed(3)}\n${n.sector} · ${money(n.amount)}`
         : `${shortName(view.sim.nodes.find((n) => n.id === edge!.source)!)} → ${shortName(view.sim.nodes.find((n) => n.id === edge!.target)!)}\n${relationNames[edge!.type]}\n${money(edge!.amount)} · w = ${edge!.weight.toFixed(2)}\n${edge!.pruned ? "Pruned" : edge!.firesale ? "Fire sale" : edge!.origin || "Modeled exposure"}`
       hud.style.left = Math.max(4, Math.min(width - hud.offsetWidth - 6, p.x + 18)) + "px"
       hud.style.top = Math.max(4, Math.min(height - hud.offsetHeight - 6, p.y + 18)) + "px"

@@ -23,3 +23,5 @@ docs/reference/
 antigravity_swarm_master_prompt_orchestration_guide.md
 .impeccable/
 *.pt
+
+.pnpm-store/
