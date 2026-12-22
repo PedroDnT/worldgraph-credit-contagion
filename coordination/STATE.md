@@ -70,3 +70,17 @@ Light completed locally. All 48 Americanas comparison rows retained their origin
 Both methods found one severe loss and the same three negative returns among 100 Light selections.
 Lower-return overlap favors the graph but depends on ties. Chrome 390/1440 verified both cases and comparison.
 Release through codex/silent-fund only. Verify live routes and CI against the pushed commit.
+
+## AgroGalaxy | frozen replication
+Owner WorldGraph. Approved release on codex/silent-fund. No changes to main or engine.
+September 18 filing. Cut September 17, daily NAV September 17 to 25, 2024 plus first day and month end.
+Keep 2023 parameters, seed 42, 12 steps, first-step default, one layer and CNPJ ties.
+Require CRA identifiers in June FIAGRO reports. Flag inference from unique VERT maturity in August CDA.
+Keep separate FIAGRO Fornecedores holdings outside debt rankings. No daily FIAGRO NAV imputation.
+If fewer than 100 observable funds, leave top 100 unavailable and show common top 5 exploratory
+across all events with ties and returns. Preserve existing two-case results.
+
+AgroGalaxy release candidate. Matched four CRA series across three FIAGROs.
+20 daily funds, 13 excluding one inferred position and six holders. Top-five overlap
+is 1 motor, 2 direct with 19 ties, 2 graph. No top-100 inference on this sample.
+Three-case demo and source checks in research/agrogalaxy. Production verification via Vercel and GitHub CI.

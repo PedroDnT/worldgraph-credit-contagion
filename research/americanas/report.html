@@ -337,6 +337,57 @@
         padding: 8px 10px;
       }
     }
+
+    body.agro .amer,
+    body:not(.agro) .agroOnly,
+    body.agro #legacy {
+      display: none !important;
+    }
+    .tabs {
+      flex-wrap: wrap;
+    }
+    .twins {
+      grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+    }
+    .twins article {
+      min-width: 0;
+    }
+    .twins .metric {
+      grid-template-columns: 78px 1fr 30px;
+    }
+    .agroOnly button {
+      margin: 4px 0;
+    }
+    #vehicleList,
+    #suppliers {
+      display: grid;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    #vehicleList {
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+    }
+    #vehicleList button {
+      text-align: left;
+    }
+    #vehicleList span {
+      display: block;
+      font-size: 14px;
+    }
+    #suppliers {
+      font-size: 14px;
+      color: #c1d3ce;
+    }
+    @media (max-width: 550px) {
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        text-align: center;
+      }
+      .tabs a {
+        padding: 7px 4px;
+      }
+    }
   </style>
   <main>
     <header>
@@ -344,23 +395,29 @@
     </header>
     <nav class="tabs" aria-label="Estudo">
       <a href="?caso=americanas">Americanas</a><a href="?caso=light">Light</a
-      ><a href="?caso=comparar">Comparar crises</a>
+      ><a href="?caso=agrogalaxy">AgroGalaxy</a><a href="?caso=comparar">Comparar crises</a>
     </nav>
     <section id="comparison" hidden>
-      <span class="tag">Mesmo modelo · Seis pregões · 2023</span>
-      <h1>O grafo encontrou mais perdas?</h1>
+      <span class="tag">Mesmo modelo · Seis pregões · 2023 e 2024</span>
+      <h1>Quem encontrou os fundos que mais caíram?</h1>
       <p>
-        Na Americanas, sim. Na Light, os dois métodos encontraram a única queda acima de 1%. O grafo
-        identificou mais fundos entre os 100 menores retornos, mas 92 desses fundos tiveram retorno zero
-        ou positivo.
+        Comparamos os cinco primeiros de cada método. A AgroGalaxy tem só 20 fundos com cotas diárias. A
+        lista original de 100 continua disponível para Americanas e Light.
       </p>
       <nav>
         <label
-          >Entre os 100 selecionados, contar
+          >Lista
+          <select id="size">
+            <option value="5">5 primeiros</option>
+            <option value="100">100 primeiros</option>
+          </select></label
+        >
+        <label
+          >Contar
           <select id="measure">
+            <option value="9">Entre os 5 menores retornos</option>
             <option value="6">Quedas acima de 1%</option>
             <option value="15">Retornos negativos</option>
-            <option value="9">Entre os 100 menores retornos</option>
           </select></label
         >
       </nav>
@@ -369,19 +426,22 @@
       <details open>
         <summary>Como interpretar o resultado</summary>
         <p>
-          A lista do motor ordena pelo efeito do choque. A direta considera apenas debêntures próprias. O
-          grafo soma a exposição via cotas de outros fundos. Usamos o mesmo motor, semente 42, 12 passos
-          e nenhum ajuste aos retornos da Light.
+          A lista do motor ordena pelo efeito do choque. A direta considera os títulos da própria
+          carteira. O grafo soma a exposição via cotas de outros fundos. Usamos o mesmo motor, semente
+          42, 12 passos e nenhum ajuste aos retornos da Light ou da AgroGalaxy.
         </p>
         <p>
-          Na Light, 263 fundos empataram em zero no motor para 33 vagas. Mantivemos a ordem de CNPJ da
-          Americanas. Entre os 100 menores retornos, outros desempates dariam de 13 a 46 acertos ao
-          motor, com média de 23,9 sob sorteio uniforme. Os 41 do grafo ficam dentro dessa faixa.
+          Na lista de 100 da Light, 263 fundos empataram em zero no motor para 33 vagas. Mantivemos a
+          ordem de CNPJ da Americanas. Entre os 100 menores retornos, outros desempates dariam de 13 a 46
+          acertos ao motor, com média de 23,9 sob sorteio uniforme. Os 41 do grafo ficam dentro dessa
+          faixa.
         </p>
         <p>
-          As amostras têm tamanhos diferentes. Por sorteio simples esperaríamos cerca de 9 e 30
-          coincidências com os 100 menores retornos, respectivamente. Compare métodos dentro de cada
-          crise. Os fundos compartilham posições e as cotas refletem toda a carteira.
+          Na AgroGalaxy, 19 fundos empatam em zero na exposição direta para quatro vagas. O CNPJ dá 2
+          acertos. Outros desempates dariam de 1 a 5 acertos entre os cinco menores retornos. As amostras
+          têm tamanhos diferentes. Por sorteio simples esperaríamos cerca de 9 coincidências na
+          Americanas e 30 na Light entre os 100 menores retornos. Compare métodos dentro de cada crise.
+          Os fundos compartilham posições e as cotas refletem toda a carteira.
         </p>
       </details>
     </section>
@@ -404,6 +464,15 @@
             dinheiro nesse intervalo.
           </p>
         </div>
+        <div class="agroOnly">
+          <span class="tag">AgroGalaxy · Setembro de 2024</span>
+          <h1>Como o CRA chegou ao fundo de crédito?</h1>
+          <p>
+            O EXES Crédito Direto aplicou R$ 57,6 milhões no FIAGRO Araguaia. O fundo investido tinha
+            CRAs da AgroGalaxy. Ao seguir as cotas, encontramos 2,18% de exposição indireta. O motor
+            indicou efeito zero e a cota do EXES caiu 2,26%.
+          </p>
+        </div>
         <div id="explore" class="row">
           <small id="asof">Carteiras de 31 dez 2022 · CVM + SILO</small
           ><select aria-label="Caminho da exposição" id="route"></select>
@@ -416,6 +485,7 @@
             <div><small id="range">Cota · 11 a 19 jan</small><b id="actual"></b></div>
           </div>
         </div>
+        <p id="basis" class="agroOnly"></p>
         <p id="selection"></p>
         <p id="signal"></p>
         <details>
@@ -446,7 +516,47 @@
         </details>
         <button id="example">Comparar IAJA e Western</button>
       </section>
-      <section>
+      <section class="agroOnly">
+        <h2>Três FIAGROs, quatro séries de CRA</h2>
+        <p>
+          Selecione um FIAGRO para ver um fundo cotista no grafo. As carteiras dos FIAGROs são de junho.
+          As participações dos cotistas são de agosto. A variação patrimonial mensal de setembro fica
+          separada dos retornos de seis pregões.
+        </p>
+        <div id="vehicleList"></div>
+        <details>
+          <summary>Outros quatro fundos compraram cotas do FIAGRO Fornecedores</summary>
+          <p>
+            O veículo da AgroGalaxy antecipa recebíveis. O risco depende também dos devedores e da
+            estrutura das cotas. Estas participações de agosto ficam fora do cálculo de dívida do grupo.
+          </p>
+          <div id="suppliers"></div>
+        </details>
+      </section>
+      <section class="agroOnly">
+        <h2>Dois acertos entre as cinco maiores quedas</h2>
+        <p>
+          O grafo encontrou Capitânia Carteira CRA e EXES Crédito Direto. O motor encontrou apenas o
+          primeiro. A exposição direta também acertou dois, com 19 fundos empatados para quatro vagas. No
+          total, 12 dos 20 fundos caíram e 6 perderam mais de 1%.
+        </p>
+        <button id="cap">Ver Capitânia no grafo ↑</button> <a href="?caso=comparar">Comparar crises →</a>
+        <details>
+          <summary>Quanto o resultado depende da posição inferida?</summary>
+          <p>
+            A CVM relaciona a emissão 79 da VERT à AgroGalaxy. O CDA da Capitânia mostra a
+            securitizadora, o vencimento e o indexador, sem o código do CRA. Só uma série da VERT no
+            informe de julho combina com o vencimento. O SILO confirma o valor da posição. A
+            identificação continua sendo uma inferência.
+          </p>
+          <p>
+            Excluindo a Capitânia e seis cotistas, sobram 13 fundos. O grafo identifica 3 das 5 maiores
+            quedas. O motor empata todos em zero, e o CNPJ decide o único acerto. As amostras são
+            pequenas e compartilham posições.
+          </p>
+        </details>
+      </section>
+      <section id="legacy">
         <h2>Quem entrou na lista de risco?</h2>
         <p>
           O ranking usa as posições dos fundos, sem usar os retornos da janela como entrada. As barras
@@ -597,6 +707,29 @@
           >
           define o evento. O teste é condicional ao choque. Não prevê o anúncio.
         </p>
+        <p id="agroSource" class="agroOnly">
+          A AgroGalaxy
+          <a
+            href="https://api.mziq.com/mzfilemanager/v2/d/4594750a-94b7-4fcb-bbbc-514e4d1295e3/b8fbdba8-e3b1-8222-7eaf-6a305cfd50e9"
+            >pediu recuperação judicial em 18/09/2024</a
+          >. O estudo usa informes de
+          <a
+            href="https://dados.cvm.gov.br/dados/SECURIT/DOC/INF_MENSAL_CRA/DADOS/inf_mensal_cra_2024.zip"
+            >CRA</a
+          >
+          e
+          <a
+            href="https://dados.cvm.gov.br/dados/FII/DOC/INF_TRIMESTRAL/DADOS/inf_trimestral_fii_2024.zip"
+            >carteiras trimestrais</a
+          >
+          com entrega até 17/09. Agro 100 integra o grupo. O cálculo usa uma camada de cotas, parâmetros
+          de 2023, semente 42 e 12 passos. Os CRAs identificam o lastro de cada ligação. Os pesos não
+          estimam a perda da cota.
+          <a
+            href="https://github.com/PedroDnT/worldgraph-credit-contagion/tree/codex/silent-fund/research/agrogalaxy"
+            >Dados e método</a
+          >.
+        </p>
         <p class="lightOnly" id="lightSource">
           O
           <a
@@ -613,8 +746,8 @@
           do <a href="https://dados.cvm.gov.br/dataset/fi-doc-inf_diario">informe diário</a>. São
           arquivos históricos revisados. A entrega não comprova a data exata da publicação. A amostra só
           cobre fundos com exposição identificada. Ausência de uma posição visível não garante ausência
-          de risco. A reconstrução cobre debêntures e uma camada de cotas, sem reproduzir a carteira
-          completa nem os livros dos bancos.
+          de risco. A reconstrução cobre títulos identificados e uma camada de cotas, sem reproduzir a
+          carteira completa nem os livros dos bancos.
         </p>
         <p class="amer">
           O SILO identificou a emissora e permitiu conferir 25 registros do bloco 6, incluindo 10 CCBs
@@ -629,74 +762,114 @@
   <script>
     const cases = __DATA__
     const mode = new URLSearchParams(location.search).get("caso")
+    const agro = mode === "agrogalaxy"
     const light = mode === "light",
       comparing = mode === "comparar"
-    const { graph, funds, metrics } = cases[light ? 1 : 0]
+    const { graph, funds, metrics } = cases[agro ? 2 : light ? 1 : 0]
     const bank = cases[0].bank
     const $ = (id) => document.getElementById(id)
     const fmt = (x, n = 2) =>
       x.toLocaleString("pt-BR", { minimumFractionDigits: n, maximumFractionDigits: n })
 
     document.body.classList.toggle("light", light)
+    document.body.classList.toggle("agro", agro)
     document
       .querySelectorAll(".tabs a")
-      [comparing ? 2 : light ? 1 : 0].setAttribute("aria-current", "page")
+      [comparing ? 3 : agro ? 2 : light ? 1 : 0].setAttribute("aria-current", "page")
     $("comparison").hidden = !comparing
     $("study").hidden = comparing
     $("browse").hidden = comparing
-    document.title = (comparing ? "Comparar crises" : light ? "Light" : "Americanas") + " | WorldGraph"
-    if (comparing) $("lightSource").className = ""
+    document.title =
+      (comparing ? "Comparar crises" : agro ? "AgroGalaxy" : light ? "Light" : "Americanas") +
+      " | WorldGraph"
+    if (comparing) {
+      $("lightSource").className = ""
+      $("agroSource").className = ""
+    }
     function compare() {
       const index = Number($("measure").value)
+
+      const n = Number($("size").value)
+      $("measure").options[0].textContent = "Entre os " + n + " menores retornos"
       document.querySelector(".twins").innerHTML = cases
-        .map(({ metrics }, i) => {
-          const rows = metrics.filter((r) => r[1] === (i ? "18" : "19") && r[2] === 100).slice(1)
+        .map(({ metrics, five, funds }, i) => {
+          const heading = ["Americanas", "Light", "AgroGalaxy"][i]
+          const values =
+            n === 5
+              ? five.map((x) => x.results[{ 6: 0, 9: 1, 15: 2 }[index]][0])
+              : metrics
+                  .filter((r) => r[1] === (i ? "18" : "19") && r[2] === 100)
+                  .slice(1)
+                  .map((r) => r[index])
+          const bars = values
+            .map(
+              (v, j) =>
+                '<div class="metric"><span>' +
+                ["Motor", "Direta", "Grafo"][j] +
+                '</span><div class="bar"><i style="width:' +
+                (100 * v) / n +
+                '%"></i></div><strong>' +
+                v +
+                "</strong></div>",
+            )
+            .join("")
           return (
             "<article><small>" +
-            (i ? "10 a 18 abr · 330 cotas" : "11 a 19 jan · 1.119 cotas") +
+            [
+              "11 a 19 jan 2023 · 1.119 cotas",
+              "10 a 18 abr 2023 · 330 cotas",
+              "17 a 25 set 2024 · 20 cotas",
+            ][i] +
             "</small><h2>" +
-            (i ? "Light" : "Americanas") +
+            heading +
             "</h2><div>" +
-            rows
-              .map(
-                (r, j) =>
-                  '<div class="metric"><span>' +
-                  ["Motor", "Direta", "Grafo"][j] +
-                  '</span><div class="bar"><i style="width:' +
-                  r[index] +
-                  '%"></i></div><strong>' +
-                  r[index] +
-                  "</strong></div>",
-              )
-              .join("") +
+            (bars ||
+              "<p>Sem lista de 100. Há apenas 20 fundos com cotas diárias. Selecione os 5 primeiros para comparar.</p>") +
             "</div><p>" +
-            rows[0][16] +
+            funds.filter((r) => r[7] < 0).length +
             ' retornos negativos na amostra.</p><a href="?caso=' +
-            (i ? "light" : "americanas") +
+            heading.toLowerCase() +
             '">Explorar grafo →</a></article>'
           )
         })
         .join("")
+      if (n === 5) {
+        $("takeaway").textContent = {
+          9: "Na AgroGalaxy, o grafo identificou 2 dos 5 menores retornos e o motor identificou 1. A exposição direta acertou 2 pelo desempate. Na Light, nenhum método acertou um dos cinco menores retornos e só 8 de 330 fundos caíram.",
+          6: "Na AgroGalaxy, o grafo encontrou duas das seis quedas acima de 1% e o motor encontrou uma. O resultado depende do tamanho da lista.",
+          15: "Na AgroGalaxy, todos os cinco selecionados pelo grafo e pelo motor caíram. Isso não indica que tiveram as maiores perdas.",
+        }[index]
+        return
+      }
       $("takeaway").textContent = {
         6: "O grafo encontrou 15 quedas adicionais na Americanas. Na Light, houve empate e apenas uma queda dessa magnitude na amostra.",
         15: "Na Light, os dois métodos identificaram os mesmos 3 dos 8 fundos que caíram. Na Americanas, o motor encontrou duas quedas a mais.",
         9: "O grafo acertou 13 nomes a mais na Americanas e 18 na Light. Um retorno baixo pode ser positivo. O desempate também influencia essa comparação.",
       }[index]
     }
-    $("measure").onchange = compare
+    $("size").onchange = $("measure").onchange = compare
     compare()
-    const initial = light ? "32905318000108" : "36875602000130"
-    const partner = light ? "32905287000195" : "09087708000104"
+    const initial = agro ? "34718807000186" : light ? "32905318000108" : "36875602000130"
+    const partner = agro ? "43951911000107" : light ? "32905287000195" : "09087708000104"
+    const labels = {
+      34718807000186: "EXES Crédito Direto",
+      43951911000107: "FIAGRO EXES Araguaia",
+      42888292000190: "JGP Crédito FIAGRO",
+      40265671000107: "Kijani Asatala FIAGRO",
+      55142314000110: "Capitânia Carteira CRA",
+    }
     const short = (k) =>
-      k === initial
-        ? light
-          ? "Quasar Advantage FIC"
-          : "IAJA WA 4"
-        : k === partner
+      agro
+        ? labels[k] || graph[k][0]
+        : k === initial
           ? light
-            ? "Quasar Advantage FI"
-            : "Western Asset Prev Credit"
-          : graph[k][0]
+            ? "Quasar Advantage FIC"
+            : "IAJA WA 4"
+          : k === partner
+            ? light
+              ? "Quasar Advantage FI"
+              : "Western Asset Prev Credit"
+            : graph[k][0]
     if (light) {
       $("browse").textContent = "330 fundos"
       $("asof").textContent = "Carteiras de 31 mar 2023 · CVM + SILO"
@@ -713,8 +886,52 @@
       )
       $("end").replaceChildren(...["11", "18", "28"].map((v) => new Option(v, v)))
     }
-    const pct = (x) => (x == null ? "Sem cota" : fmt(x) + "%")
+    const pct = (x) =>
+      x == null ? "Sem cota" : fmt(x, agro && x !== 0 && Math.abs(x) < 0.01 ? 4 : 2) + "%"
     const brl = (x) => "R$ " + fmt(x)
+    if (agro) {
+      $("browse").textContent = "20 fundos"
+      $("asof").textContent = "Jun e ago 2024 · CVM + SILO"
+      $("range").textContent = "Cota · 17 a 25 set"
+      $("reset").textContent = "Voltar ao EXES"
+      $("example").hidden = true
+      $("filter").lastElementChild.hidden = true
+      $("dates").textContent =
+        "Posições disponíveis pelo critério de entrega e sigilo até 17/09. Variação da cota patrimonial diária desde 17 de setembro. O asterisco indica a série inferida da Capitânia e seus cotistas."
+      $("end").replaceChildren(
+        ...["18", "25", "30"].map((v) => new Option(v, v, v === "25", v === "25")),
+      )
+      $("cap").onclick = () => explore(cases[2].inferred[0])
+      for (const [k, monthly] of Object.entries(cases[2].monthly)) {
+        const button = document.createElement("button")
+        const codes = [...new Set(graph[k][2].map((x) => x[0]))]
+        button.textContent = short(k)
+        for (const msg of [
+          codes.join(" · "),
+          "CRA / PL em junho · " + pct((100 * graph[k][2].reduce((n, x) => n + x[1], 0)) / graph[k][1]),
+          "Patrimonial em setembro · " + pct(monthly),
+        ]) {
+          const span = document.createElement("span")
+          span.textContent = msg
+          button.append(span)
+        }
+        button.onclick = () => {
+          const r = funds.find((r) => graph[r[0]][3].some((x) => x[0] === k))
+          explore(r[0])
+          $("route").selectedIndex = paths.findIndex((x) => x[0] === k)
+          draw()
+        }
+        $("vehicleList").append(button)
+      }
+      for (const [id, name, v, pl] of cases[2].adjacent) {
+        const line = document.createElement("div")
+        line.textContent = name + " · " + id + " · " + brl(v) + " (" + pct((100 * v) / pl) + " do PL)"
+        $("suppliers").append(line)
+      }
+    }
+    const inferred = (k) =>
+      agro &&
+      (cases[2].inferred.includes(k) || graph[k][3].some((x) => cases[2].inferred.includes(x[0])))
     let selected, paths
     function choose(k) {
       selected = funds.find((r) => r[0] === k)
@@ -819,16 +1036,32 @@
         )
         label(mobile ? 78 : X, mobile ? Y + 18 : 174, sub, color, 14)
       }
-      edge(0, debt, pct(weight) + " do PL em dívida")
+      const series = new Map()
+      for (const [code, v] of debt) series.set(code, (series.get(code) || 0) + v)
+      edge(0, agro ? [...series] : debt, pct(weight) + (agro ? " do PL em CRA" : " do PL em dívida"))
       if (value != null) edge(1, [["Cotas", value]], pct(share) + " do PL em cotas")
       node(
         0,
-        light ? "Light" : "Americanas",
-        debt.length + " " + (debt.length === 1 ? "posição" : "posições") + " em debêntures",
+        agro ? "AgroGalaxy" : light ? "Light" : "Americanas",
+        agro
+          ? t === "40265671000107"
+            ? "Agro 100 · 3 séries Opea"
+            : "VERT · CRA022009KI"
+          : debt.length + " " + (debt.length === 1 ? "posição" : "posições") + " em debêntures",
         red,
         light ? "L" : "A",
       )
-      node(1, short(t), "Cota · " + pct(change), blue, "1")
+      node(
+        1,
+        short(t),
+        agro && change == null ? "Carteira de junho" : "Cota · " + pct(change),
+        blue,
+        "1",
+      )
+      if (agro)
+        $("basis").textContent = inferred(k)
+          ? "* Série inferida por securitizadora, vencimento e indexador. A posição da Capitânia foi conferida no SILO."
+          : "CRA identificado por código no informe de junho. O peso indireto combina essa carteira com as cotas declaradas em agosto."
       if (value != null) node(2, short(k), "Cota · " + pct(actual), green, "2")
       $("direct").textContent = pct(direct)
       $("total").textContent = pct(total)
@@ -870,6 +1103,10 @@
     choose(initial)
     window.addEventListener("resize", draw)
     function update() {
+      if (agro) {
+        list()
+        return
+      }
       let data = metrics.filter((r) => r[1] === $("day").value && r[2] === +$("top").value)
       $("bars").innerHTML = data
         .map(
@@ -928,7 +1165,7 @@
       for (let r of items.slice(0, limit)) {
         const tr = $("body").insertRow()
         const name = tr.insertCell()
-        name.textContent = r[1]
+        name.textContent = r[1] + (inferred(r[0]) ? " *" : "")
         const small = document.createElement("small")
         small.textContent = r[0]
         const button = document.createElement("button")
@@ -937,7 +1174,7 @@
         name.append(small, button)
         for (const i of [2, 3, 4, 5, 6 + $("end").selectedIndex]) {
           const cell = tr.insertCell()
-          cell.textContent = r[i] == null ? "—" : fmt(r[i], i === 5 ? 3 : 2) + (i === 5 ? "" : "%")
+          cell.textContent = r[i] == null ? "—" : i === 5 ? fmt(r[i], 3) : pct(r[i])
           if (r[i] < -1) cell.className = "down"
         }
       }

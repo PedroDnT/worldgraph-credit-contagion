@@ -262,9 +262,11 @@ case = {"graph": graph, "funds": [r[:9] for r in rows], "metrics": summary}
 if not light:
     case["bank"] = run["bank"]
     other = runpy.run_path(str(Path(__file__).resolve()), run_name="light")["case"]
-    payload = json.dumps(
-        [case, other], ensure_ascii=False, separators=(",", ":")
-    ).replace("<", r"\u003c")
+    build_agro = runpy.run_path(str(root / "research/agrogalaxy/build.py"))["build"]
+    studies = build_agro(js, [case, other])
+    payload = json.dumps(studies, ensure_ascii=False, separators=(",", ":")).replace(
+        "<", r"\u003c"
+    )
     template = folder / "report.html"
     (root / "apps/web/public/Americanas.html").write_text(
         template.read_text().replace("__DATA__", payload)
