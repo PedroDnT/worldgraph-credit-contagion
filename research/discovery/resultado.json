@@ -1,0 +1,99 @@
+{
+  "events": {
+    "americanas": {
+      "new_funds": 1715,
+      "funds_with_extra": 2099,
+      "thresholds": {
+        "10": {
+          "funds": 7,
+          "new": 5,
+          "with_returns": 6,
+          "loss_over_1pct": 0,
+          "median_return_pct": -0.021
+        },
+        "25": {
+          "funds": 1,
+          "new": 0,
+          "with_returns": 1,
+          "loss_over_1pct": 0,
+          "median_return_pct": -0.316
+        },
+        "50": {
+          "funds": 0,
+          "new": 0,
+          "with_returns": 0,
+          "loss_over_1pct": 0,
+          "median_return_pct": null
+        }
+      }
+    },
+    "light": {
+      "new_funds": 60,
+      "funds_with_extra": 67,
+      "thresholds": {
+        "10": {
+          "funds": 0,
+          "new": 0,
+          "with_returns": 0,
+          "loss_over_1pct": 0,
+          "median_return_pct": null
+        },
+        "25": {
+          "funds": 0,
+          "new": 0,
+          "with_returns": 0,
+          "loss_over_1pct": 0,
+          "median_return_pct": null
+        },
+        "50": {
+          "funds": 0,
+          "new": 0,
+          "with_returns": 0,
+          "loss_over_1pct": 0,
+          "median_return_pct": null
+        }
+      }
+    },
+    "agrogalaxy": {
+      "new_funds": 314,
+      "funds_with_extra": 315,
+      "thresholds": {
+        "10": {
+          "funds": 1,
+          "new": 1,
+          "with_returns": 1,
+          "loss_over_1pct": 1,
+          "median_return_pct": -2.704
+        },
+        "25": {
+          "funds": 0,
+          "new": 0,
+          "with_returns": 0,
+          "loss_over_1pct": 0,
+          "median_return_pct": null
+        },
+        "50": {
+          "funds": 0,
+          "new": 0,
+          "with_returns": 0,
+          "loss_over_1pct": 0,
+          "median_return_pct": null
+        }
+      }
+    }
+  },
+  "sha256": {
+    "research/americanas/inputs.json.gz": "e2e6b8ccd6119e6a7347012f3a6f6ac48b2c60d955070f7183c0d0f81f36af69",
+    "https://dados.cvm.gov.br/dados/FI/DOC/ENTREGA/DADOS/HIST/fi_entrega_documento_2022.zip": "391a34e0310f6bbeeab7d0709ae2e0266a5851fbb5f3865c28559bed4466ddef",
+    "https://dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/HIST/cda_fi_2022.zip": "9d4488d0ab751825b91f4de66c2107af9efecd0ec71eb5f122f4a8769ccac929",
+    "https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_202301.zip": "f912b5324c304b655b22810322c5450cc2f2b2848b25731e7c99d6435fd5751e",
+    "research/light/inputs.json.gz": "f8aa0cb3f8c2890d9f596fa84e4f9c401c5cc4d2c2208923cbfa52f06b7a3fc8",
+    "https://dados.cvm.gov.br/dados/FI/DOC/ENTREGA/DADOS/HIST/fi_entrega_documento_2023.zip": "4d654a185d9193b622c572be4088783fd92f60c5a2e6dad203e5789e09c904a9",
+    "https://dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/cda_fi_202303.zip": "21e3bde6110d7f43f103c73f5b2b27ca610fc7585e4bac1ae41a99b8a92e465c",
+    "https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_202304.zip": "27f011e92ffaa389281107ab3df355f4eaedb00b291ac44c262e97f678a18b7c",
+    "research/agrogalaxy/inputs.json": "d6173d9e91ddd64195095c49d2bc8ff891d8926e931d2d5de2bc4231d0b8282c",
+    "https://dados.cvm.gov.br/dados/FI/DOC/ENTREGA/DADOS/HIST/fi_entrega_documento_2024.zip": "743e02f021f8f1e91ba665fafd91531163812c65f083c3aed46cb789b77057eb",
+    "https://dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/cda_fi_202408.zip": "baeca626fdf487ab426a851dd726d4754145b2ecd6437ce1bcd793174d88b872",
+    "https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_202409.zip": "2621376346c195ce47a1948b999ca05ee64b8a76a8124f9b3fcdd30da8a7a3c8"
+  }
+}

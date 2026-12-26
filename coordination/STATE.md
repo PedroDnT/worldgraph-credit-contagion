@@ -104,3 +104,9 @@ PR 4 merged at ee30f0a. Owner WorldGraph maintainer. Work only on codex/dependab
 Dependabot run 51110526706 could not resolve @vitest/mocker above Vitest's 4.1.11 pin.
 Update Vitest and coverage-v8 together to 4.1.12. Frozen install, tests and build passed.
 pnpm audit went from two advisories to zero. Verify PR checks and leave the PR open for review.
+
+## Multi-layer exposure discovery
+PR 5 merged and verified in production. Discovery work is local and separate from the stress engine.
+Use frozen debt anchors and up to three public CVM shareholdings per path. Rank incremental exposure
+before reading return data. Record inferred instruments and identified gross NAV issues.
+Code and reference results are in research/discovery. Local full exports are in test-results/discovery/results.

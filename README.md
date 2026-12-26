@@ -10,6 +10,8 @@ A local research workbench for exploring how credit stress travels through Brazi
 
 [Open the public workbench](https://the-silent-fund.vercel.app/workbench) or [try The Silent Fund](https://the-silent-fund.vercel.app/The-Silent-Fund.html). The public version saves snapshots, scenarios and benchmark reports in this browser only. Clearing site data removes them. SILO previews are anonymous. Benchmark inputs go to the calculation API. Server storage, scheduled capture and optional PyG exports require a private installation.
 
+[Trace exposure through multiple fund holdings](research/discovery/README.md) to find additional links in the three historical crises.
+
 ## Crisis simulator
 
 [Choose an event](https://the-silent-fund.vercel.app/workbench) and use the timeline to inspect all 44 catalog entities. The first comparison isolates one modeled default against the same year without that shock. Select one change and open the comparison in a new tab. The new tab compares both runs at the same step with a matched random seed. Advanced tools open the selected setup at step zero.
